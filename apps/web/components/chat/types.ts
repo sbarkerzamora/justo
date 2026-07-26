@@ -10,6 +10,11 @@ export type ChatMessage = {
   topics?: string[]
 }
 
+export type RequestNotice = {
+  kind: "cancelled" | "error"
+  text: string
+}
+
 export const appModes = [
   "chat",
   "settlement",

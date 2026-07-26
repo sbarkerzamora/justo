@@ -1,9 +1,6 @@
 import { convertToModelMessages, type UIMessage } from "ai"
 
-import {
-  generateLaborResponse,
-  SUPPORTED_COUNTRIES,
-} from "@/lib/ai/respond"
+import { generateLaborResponse, SUPPORTED_COUNTRIES } from "@/lib/ai/respond"
 import { checkRateLimit } from "@/lib/rate-limit"
 import { getClientIp } from "@/lib/request-utils"
 
@@ -116,22 +113,29 @@ export async function POST(request: Request) {
     })
   )
 
+  const generationController = new AbortController()
+  const abortGeneration = () => generationController.abort()
+  if (request.signal.aborted) {
+    abortGeneration()
+  } else {
+    request.signal.addEventListener("abort", abortGeneration, { once: true })
+  }
+
   try {
     const { stream: result, topics } = await generateLaborResponse({
       countryCode: cc,
       userMessageText: latestUserText,
       modelMessages,
+      abortSignal: generationController.signal,
     })
 
     const encoder = new TextEncoder()
     const stream = new ReadableStream({
       async start(controller) {
         const emit = (type: string, content: string) => {
-          if (!content) return
+          if (!content || generationController.signal.aborted) return
           controller.enqueue(
-            encoder.encode(
-              `data: ${JSON.stringify({ type, content })}\n\n`
-            )
+            encoder.encode(`data: ${JSON.stringify({ type, content })}\n\n`)
           )
         }
 
@@ -177,6 +181,8 @@ export async function POST(request: Request) {
             } else if (event.type === "reasoning-delta") {
               const { text: reasoningContent } = event
               emit("reasoning", reasoningContent)
+            } else if (event.type === "error") {
+              throw event.error
             }
           }
           flushPendingText()
@@ -184,10 +190,18 @@ export async function POST(request: Request) {
             emit("topics", JSON.stringify(topics))
           }
         } catch (error) {
-          console.error("Stream error:", error)
+          if (!generationController.signal.aborted) {
+            console.error("Stream error:", error)
+            emit("error", "No se pudo completar la respuesta.")
+          }
         } finally {
-          controller.close()
+          request.signal.removeEventListener("abort", abortGeneration)
+          if (!generationController.signal.aborted) controller.close()
         }
+      },
+      cancel() {
+        abortGeneration()
+        request.signal.removeEventListener("abort", abortGeneration)
       },
     })
 
@@ -195,6 +209,10 @@ export async function POST(request: Request) {
       headers: { "Content-Type": "text/event-stream" },
     })
   } catch (error) {
+    request.signal.removeEventListener("abort", abortGeneration)
+    if (generationController.signal.aborted) {
+      return new Response(null, { status: 499 })
+    }
     console.error("Chat provider error:", error)
     return Response.json(
       { error: "No se pudo obtener respuesta del proveedor de IA." },

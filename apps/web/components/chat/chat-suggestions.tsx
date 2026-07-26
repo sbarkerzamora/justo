@@ -15,29 +15,31 @@ export function ChatSuggestions({
 }) {
   return (
     <div className="flex max-w-full min-w-0 flex-wrap justify-center gap-1.5 px-0.5 pb-1 sm:px-0">
-      {actions.map((action) => {
-        const Icon = action.icon
-        const label = locale === "en" ? action.labelEn : action.labelEs
-        return (
-          <PromptSuggestion
-            key={label}
-            type="button"
-            size="sm"
-            variant="ghost"
-            onClick={() => {
-              if (action.onClick) {
-                action.onClick()
-                return
-              }
-              if (action.mode) setMode(action.mode)
-            }}
-            className="h-8 shrink-0 gap-1.5 rounded-full border border-border/70 bg-background/80 px-2.5 text-xs font-medium text-muted-foreground shadow-none backdrop-blur transition-colors hover:border-foreground/20 hover:bg-muted hover:text-foreground sm:px-3"
-          >
-            <Icon className="size-3.5" />
-            <span>{label}</span>
-          </PromptSuggestion>
-        )
-      })}
+      {actions
+        .filter((action) => action.mode)
+        .map((action) => {
+          const Icon = action.icon
+          const label = locale === "en" ? action.labelEn : action.labelEs
+          return (
+            <PromptSuggestion
+              key={label}
+              type="button"
+              size="touch"
+              variant="ghost"
+              onClick={() => {
+                if (action.onClick) {
+                  action.onClick()
+                  return
+                }
+                if (action.mode) setMode(action.mode)
+              }}
+              className="shrink-0 rounded-full border-border bg-card text-sm font-medium text-muted-foreground shadow-none hover:border-primary/30 hover:bg-accent hover:text-foreground"
+            >
+              <Icon className="size-4" />
+              <span>{label}</span>
+            </PromptSuggestion>
+          )
+        })}
     </div>
   )
 }

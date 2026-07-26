@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect } from "react"
+import { useEffect, useState } from "react"
 import { LlmHome } from "@/components/chat/llm-home"
 import { AnimatedGridPattern } from "@/components/ui/animated-grid-pattern"
 import { getCountryAccent } from "@/lib/country-accent"
@@ -17,6 +17,8 @@ export function CountryShell({
   locale: Locale
   initialTool?: AppMode
 }) {
+  const [isTaskActive, setIsTaskActive] = useState(false)
+
   useEffect(() => {
     try {
       localStorage.setItem("justo-country", countryCode)
@@ -36,21 +38,24 @@ export function CountryShell({
           } as React.CSSProperties
         }
       >
-        <AnimatedGridPattern
-          numSquares={30}
-          maxOpacity={0.08}
-          duration={3}
-          repeatDelay={1}
-          className={cn(
-            "mask-[radial-gradient(800px_circle_at_center,white,transparent)]",
-            "absolute inset-0 z-0"
-          )}
-        />
+        {!isTaskActive ? (
+          <AnimatedGridPattern
+            numSquares={30}
+            maxOpacity={0.08}
+            duration={3}
+            repeatDelay={1}
+            className={cn(
+              "mask-[radial-gradient(800px_circle_at_center,white,transparent)]",
+              "absolute inset-0 z-0"
+            )}
+          />
+        ) : null}
         <LlmHome
-        countryCode={countryCode}
-        locale={locale}
-        initialTool={initialTool}
-      />
+          countryCode={countryCode}
+          locale={locale}
+          initialTool={initialTool}
+          onActivityChange={setIsTaskActive}
+        />
       </div>
     </>
   )

@@ -8,7 +8,7 @@ import {
   useState,
   type ComponentPropsWithoutRef,
 } from "react"
-import { LazyMotion, m, domAnimation } from "motion/react"
+import { LazyMotion, m, domAnimation, useReducedMotion } from "motion/react"
 
 import { cn } from "@/lib/utils"
 
@@ -44,6 +44,7 @@ export function AnimatedGridPattern({
   ...props
 }: AnimatedGridPatternProps) {
   const id = useId()
+  const shouldReduceMotion = useReducedMotion()
   const containerRef = useRef<SVGSVGElement | null>(null)
   const dimensionsRef = useRef({ width: 0, height: 0 })
   const [squares, setSquares] = useState<Array<Square>>([])
@@ -61,7 +62,7 @@ export function AnimatedGridPattern({
         iteration: 0,
       }))
     },
-    [height, width],
+    [height, width]
   )
 
   const getPos = useCallback((): [number, number] => {
@@ -107,7 +108,9 @@ export function AnimatedGridPattern({
           }
 
           dimensionsRef.current = { width: nextWidth, height: nextHeight }
-          setSquares(generateSquaresForDimensions(nextWidth, nextHeight, numSquares))
+          setSquares(
+            generateSquaresForDimensions(nextWidth, nextHeight, numSquares)
+          )
         }
       })
 
@@ -126,7 +129,7 @@ export function AnimatedGridPattern({
       ref={containerRef}
       aria-hidden="true"
       className={cn(
-        "pointer-events-none absolute inset-0 h-full w-full fill-gray-400/30 stroke-gray-400/30",
+        "pointer-events-none absolute inset-0 h-full w-full fill-border/50 stroke-border/70",
         className
       )}
       {...props}
@@ -150,27 +153,40 @@ export function AnimatedGridPattern({
       <rect width="100%" height="100%" fill={`url(#${id})`} />
       <LazyMotion features={domAnimation}>
         <svg x={x} y={y} className="overflow-visible">
-          {squares.map(({ pos: [squareX, squareY], id, iteration }, index) => (
-            <m.rect
-              initial={{ opacity: 0 }}
-              animate={{ opacity: maxOpacity }}
-              transition={{
-                duration,
-                repeat: 1,
-                delay: index * 0.1,
-                repeatType: "reverse",
-                repeatDelay,
-              }}
-              onAnimationComplete={() => updateSquarePosition(id)}
-              key={`${id}-${iteration}`}
-              width={width - 1}
-              height={height - 1}
-              x={squareX * width + 1}
-              y={squareY * height + 1}
-              fill="currentColor"
-              strokeWidth="0"
-            />
-          ))}
+          {squares.map(({ pos: [squareX, squareY], id, iteration }, index) =>
+            shouldReduceMotion ? (
+              <rect
+                key={id}
+                width={width - 1}
+                height={height - 1}
+                x={squareX * width + 1}
+                y={squareY * height + 1}
+                fill="currentColor"
+                opacity={maxOpacity}
+                strokeWidth="0"
+              />
+            ) : (
+              <m.rect
+                initial={{ opacity: 0 }}
+                animate={{ opacity: maxOpacity }}
+                transition={{
+                  duration,
+                  repeat: 1,
+                  delay: index * 0.1,
+                  repeatType: "reverse",
+                  repeatDelay,
+                }}
+                onAnimationComplete={() => updateSquarePosition(id)}
+                key={`${id}-${iteration}`}
+                width={width - 1}
+                height={height - 1}
+                x={squareX * width + 1}
+                y={squareY * height + 1}
+                fill="currentColor"
+                strokeWidth="0"
+              />
+            )
+          )}
         </svg>
       </LazyMotion>
     </svg>

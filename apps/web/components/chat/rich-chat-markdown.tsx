@@ -27,13 +27,13 @@ const chatMarkdownComponents: Partial<Components> = {
     )
   },
   blockquote: ({ children }) => (
-    <blockquote className="my-2 rounded-xl border border-current/15 bg-current/5 px-3 py-2 text-xs leading-relaxed text-current">
+    <blockquote className="my-3 rounded-xl border border-current/15 bg-current/5 px-4 py-3 text-sm leading-6 text-current">
       {children}
     </blockquote>
   ),
   table: ({ children }) => (
-    <div className="my-2 max-w-full overflow-x-auto rounded-xl border border-current/15 bg-current/5">
-      <table className="min-w-max border-collapse text-xs">{children}</table>
+    <div className="my-3 max-w-full overflow-x-auto rounded-xl border border-current/15 bg-current/5">
+      <table className="min-w-max border-collapse text-sm">{children}</table>
     </div>
   ),
   thead: ({ children }) => <thead className="bg-current/10">{children}</thead>,
@@ -63,8 +63,8 @@ export function RichChatMarkdown({
       id={id}
       components={chatMarkdownComponents}
       className={cn(
-        "prose prose-sm max-w-none min-w-0 break-words dark:prose-invert",
-        "prose-headings:my-2 prose-headings:font-semibold prose-p:my-1.5 prose-strong:text-current prose-ol:my-1.5 prose-ul:my-1.5 prose-li:my-0.5",
+        "chat-prose prose min-w-0 text-base leading-7 break-words dark:prose-invert",
+        "prose-headings:font-bold prose-headings:text-balance prose-headings:text-current prose-h2:mt-6 prose-h2:mb-3 prose-h2:text-xl prose-h3:mt-5 prose-h3:mb-2 prose-h3:text-base prose-p:my-3 prose-p:leading-7 prose-p:text-pretty prose-strong:text-current prose-ol:my-3 prose-ul:my-3 prose-li:my-1 prose-li:leading-7",
         "prose-code:rounded-md prose-code:px-1 prose-code:py-0.5 prose-code:font-mono prose-code:text-[0.82em] prose-code:before:content-none prose-code:after:content-none",
         role === "user" &&
           "prose-p:text-primary-foreground prose-strong:text-primary-foreground prose-code:bg-primary-foreground/15 prose-code:text-primary-foreground prose-li:text-primary-foreground"

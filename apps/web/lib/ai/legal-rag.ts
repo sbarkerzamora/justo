@@ -112,7 +112,7 @@ const buildEmptyContext = (): string => {
 export async function retrieveLegalContext(
   countryCode: string,
   query: string,
-  options: { section?: string } = {},
+  options: { section?: string; signal?: AbortSignal } = {},
 ): Promise<RetrievalResult> {
   const cc = sanitizeCountry(countryCode)
   const trimmed = query.trim()
@@ -126,7 +126,7 @@ export async function retrieveLegalContext(
   }
 
   try {
-    const index = getVectorIndex()
+    const index = getVectorIndex(options.signal)
     const results = await index.query<{
       topic?: string
       section?: string
@@ -155,6 +155,7 @@ export async function retrieveLegalContext(
 
     return { context: formatHits(hits), source: "vector", hits }
   } catch (error) {
+    if (options.signal?.aborted) throw error
     console.error("[legal-rag] Upstash Vector query failed:", error)
     return { context: buildDegradedContext(), source: "degraded", hits: [] }
   }

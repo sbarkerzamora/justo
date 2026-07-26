@@ -26,9 +26,7 @@ import {
 import type { Locale } from "@/lib/i18n"
 
 const pickRandomToolModes = (modes: AppMode[]) =>
-  [...modes]
-    .sort(() => Math.random() - 0.5)
-    .slice(0, 4)
+  [...modes].sort(() => Math.random() - 0.5).slice(0, 4)
 
 const pickInitialToolModes = (modes: AppMode[]) => modes.slice(0, 4)
 
@@ -36,7 +34,10 @@ const pickSeededToolModes = (modes: AppMode[], seed: string) => {
   let hash = 0
   for (const char of seed) hash = (hash * 31 + char.charCodeAt(0)) >>> 0
   return [...modes]
-    .sort((a, b) => ((hash + a.charCodeAt(0)) % 17) - ((hash + b.charCodeAt(0)) % 17))
+    .sort(
+      (a, b) =>
+        ((hash + a.charCodeAt(0)) % 17) - ((hash + b.charCodeAt(0)) % 17)
+    )
     .slice(0, 4)
 }
 
@@ -63,27 +64,28 @@ export function ChatInputPanel({
   variant?: "welcome" | "compact"
   onNewChat?: () => void
 }) {
-  const toolActions = chatActions.filter((a): a is ChatAction & { mode: AppMode } => !!a.mode)
+  const toolActions = chatActions.filter(
+    (a): a is ChatAction & { mode: AppMode } => !!a.mode
+  )
   const toolModes = toolActions.map((action) => action.mode)
   const toolModeKey = toolModes.join("|")
   const [quickToolModes, setQuickToolModes] = useState<AppMode[]>(() =>
     toolModeKey
-      ? pickSeededToolModes(toolModes, `${toolModeKey}:${new Date().toISOString().slice(0, 10)}`)
+      ? pickSeededToolModes(
+          toolModes,
+          `${toolModeKey}:${new Date().toISOString().slice(0, 10)}`
+        )
       : pickInitialToolModes(toolModes)
   )
   const quickToolActions = quickToolModes
     .map((mode) => toolActions.find((action) => action.mode === mode))
     .filter((action): action is ChatAction & { mode: AppMode } => !!action)
-  const remainingToolActions = toolActions.filter(
-    (action) => !quickToolModes.includes(action.mode)
-  )
-
   const handleNewChat = () => {
     onNewChat?.()
     setQuickToolModes(pickRandomToolModes(toolModes))
   }
   return (
-    <div className="pointer-events-auto mx-auto flex w-full max-w-5xl min-w-0 flex-col gap-2">
+    <div className="pointer-events-auto mx-auto flex w-full max-w-[52rem] min-w-0 flex-col gap-2">
       {variant === "welcome" ? (
         <ChatSuggestions
           actions={chatActions}
@@ -91,16 +93,16 @@ export function ChatInputPanel({
           setMode={setMode}
         />
       ) : (
-        <div className="flex max-w-full flex-wrap items-center gap-1.5 pb-1">
+        <div className="flex max-w-full flex-wrap items-center gap-2 pb-1">
           <button
             type="button"
             onClick={handleNewChat}
-            className="inline-flex h-8 items-center gap-1.5 rounded-full border border-border/70 bg-background/80 px-2.5 text-xs font-medium text-muted-foreground shadow-none transition-colors hover:border-foreground/20 hover:bg-muted hover:text-foreground sm:px-3"
+            className="inline-flex h-11 items-center gap-2 rounded-full border border-border bg-card px-3 text-sm font-medium text-muted-foreground transition-colors hover:border-primary/30 hover:bg-accent hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
           >
-            <IconMessageCircle className="size-3.5" />
+            <IconMessageCircle className="size-4" />
             {locale === "en" ? "New chat" : "Nuevo chat"}
           </button>
-          {quickToolActions.map((action) => {
+          {quickToolActions.map((action, index) => {
             const Icon = action.icon
             const label = locale === "en" ? action.labelEn : action.labelEs
             return (
@@ -108,9 +110,12 @@ export function ChatInputPanel({
                 key={action.mode}
                 type="button"
                 onClick={() => setMode(action.mode)}
-                className="inline-flex h-8 items-center gap-1.5 rounded-full border border-border/70 bg-background/80 px-2.5 text-xs font-medium text-muted-foreground shadow-none transition-colors hover:border-foreground/20 hover:bg-muted hover:text-foreground sm:px-3"
+                className={cn(
+                  "h-11 items-center gap-2 rounded-full border border-border bg-card px-3 text-sm font-medium text-muted-foreground transition-colors hover:border-primary/30 hover:bg-accent hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none",
+                  index < 2 ? "inline-flex" : "hidden sm:inline-flex"
+                )}
               >
-                <Icon className="size-3.5" />
+                <Icon className="size-4" />
                 <span>{label}</span>
               </button>
             )
@@ -122,7 +127,7 @@ export function ChatInputPanel({
         onValueChange={setInput}
         onSubmit={() => void onSend()}
         isLoading={isLoading}
-        className="min-w-0 border-border bg-card/95 shadow-xl backdrop-blur supports-[backdrop-filter]:bg-card/85"
+        className="relative min-w-0 border-border bg-card shadow-sm"
       >
         <PromptInputTextarea
           placeholder={
@@ -131,15 +136,20 @@ export function ChatInputPanel({
               : "Escribe tu consulta laboral..."
           }
           disabled={isLoading}
-          className="min-h-[48px] text-sm text-foreground placeholder:text-muted-foreground sm:min-h-[56px]"
+          className="min-h-16 pr-12 pb-12 text-base leading-6 text-foreground placeholder:text-muted-foreground"
         />
-        <PromptInputActions className={cn("pt-1", variant === "compact" ? "justify-between" : "justify-end")}>
+        <PromptInputActions
+          className={cn(
+            "absolute inset-x-2 bottom-2",
+            variant === "compact" ? "justify-between" : "justify-end"
+          )}
+        >
           {variant === "compact" ? (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button
                   type="button"
-                  size="icon"
+                  size="icon-touch"
                   variant="ghost"
                   className="rounded-full"
                   aria-label={locale === "en" ? "Tools" : "Herramientas"}
@@ -148,9 +158,10 @@ export function ChatInputPanel({
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent side="top" align="start">
-                {(remainingToolActions.length > 0 ? remainingToolActions : toolActions).map((action) => {
+                {toolActions.map((action) => {
                   const Icon = action.icon
-                  const label = locale === "en" ? action.labelEn : action.labelEs
+                  const label =
+                    locale === "en" ? action.labelEn : action.labelEs
                   return (
                     <DropdownMenuItem
                       key={label}
@@ -168,7 +179,7 @@ export function ChatInputPanel({
             <PromptInputAction tooltip={locale === "en" ? "Stop" : "Detener"}>
               <Button
                 type="button"
-                size="icon"
+                size="icon-touch"
                 variant="destructive"
                 className="rounded-full"
                 onClick={onStop}
@@ -183,7 +194,7 @@ export function ChatInputPanel({
             <PromptInputAction tooltip={locale === "en" ? "Send" : "Enviar"}>
               <Button
                 type="button"
-                size="icon"
+                size="icon-touch"
                 className="rounded-full"
                 onClick={() => void onSend()}
                 disabled={!input.trim()}
