@@ -17,8 +17,8 @@ export const viewport = {
   width: "device-width",
   initialScale: 1,
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
-    { media: "(prefers-color-scheme: dark)", color: "#000000" },
+    { media: "(prefers-color-scheme: light)", color: "oklch(0.97 0.006 225)" },
+    { media: "(prefers-color-scheme: dark)", color: "oklch(0.17 0.012 235)" },
   ],
 }
 
@@ -42,11 +42,14 @@ const organizationJsonLd = {
   sameAs: ["https://github.com/sbarkerzamora/justo"],
 }
 
-const nunitoSans = Nunito_Sans({ subsets: ["latin"], variable: "--font-sans" })
+const nunitoSans = Nunito_Sans({
+  subsets: ["latin"],
+  variable: "--font-nunito-sans",
+})
 
 const fontMono = Geist_Mono({
   subsets: ["latin"],
-  variable: "--font-mono",
+  variable: "--font-geist-mono",
 })
 
 export default async function RootLayout({

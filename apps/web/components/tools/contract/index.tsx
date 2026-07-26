@@ -338,6 +338,7 @@ export function ContractTool({
           <div
             className="h-2 rounded-full bg-muted"
             role="progressbar"
+            aria-label={copy.calculationProgress}
             aria-valuemin={1}
             aria-valuemax={totalSteps}
             aria-valuenow={progressCurrent}
@@ -650,7 +651,7 @@ function OnboardingPanel({
               key={i}
               className="inline-flex items-center gap-1.5 rounded-full bg-muted px-2.5 py-1 text-xs text-muted-foreground"
             >
-              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-primary/10 text-[11px] font-medium text-primary">
+              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-primary text-[11px] font-medium text-primary-foreground">
                 {i + 1}
               </span>
               {step.label}

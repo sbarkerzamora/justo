@@ -1,22 +1,7 @@
 "use client"
 
-function _injectTypingStyles() {
-  if (typeof document === "undefined") return
-  if (document.getElementById("justo-typing-styles")) return
-  const style = document.createElement("style")
-  style.id = "justo-typing-styles"
-  style.textContent = `
-.t-typing-label{display:inline-block;transform:translateY(0);filter:blur(0);opacity:1;transition:transform .16s ease-in-out,filter .16s ease-in-out,opacity .16s ease-in-out;will-change:transform,filter,opacity}
-.t-typing-label.t-typing-exit{transform:translateY(-4px);filter:blur(2px);opacity:0}
-.t-typing-label.t-typing-enter{transform:translateY(3px);filter:blur(1px);opacity:0;transition:none}
-@media (prefers-reduced-motion:reduce){.t-typing-label{transition:none!important}}
-`
-  document.head.appendChild(style)
-}
-_injectTypingStyles()
-
 import { useSearchParams } from "next/navigation"
-import { useCallback, useRef, useState } from "react"
+import { useCallback, useEffect, useRef, useState } from "react"
 import { getCountryInfo } from "@/lib/countries"
 import { homeCopy } from "@/lib/home-copy"
 import type { Locale } from "@/lib/i18n"
@@ -24,7 +9,12 @@ import { getLegalDocsLink } from "@/lib/legal-docs-link"
 import { useChatMessages } from "@/components/chat/use-chat-messages"
 import { useChatUI } from "@/components/chat/use-chat-ui"
 import { LlmHomeView } from "@/components/chat/llm-home-view"
-import { isAppMode, type AppMode } from "@/components/chat/types"
+import { parseChatStreamBuffer } from "@/components/chat/chat-stream"
+import {
+  isAppMode,
+  type AppMode,
+  type RequestNotice,
+} from "@/components/chat/types"
 
 const numberFormatters: Record<string, Intl.NumberFormat> = {
   NIO: new Intl.NumberFormat("es-NI", { style: "currency", currency: "NIO" }),
@@ -42,8 +32,6 @@ const money = (value: number, currencyCode?: string) =>
   (numberFormatters[currencyCode ?? "NIO"] ?? numberFormatters.NIO).format(
     value
   )
-
-const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 
 const normalizeText = (value: string) =>
   value
@@ -70,14 +58,21 @@ const shouldStartGuidedFlow = (text: string, locale: Locale) => {
   )
 }
 
+type ActiveRequest = {
+  id: string
+  controller: AbortController
+}
+
 export function LlmHome({
   countryCode,
   locale,
   initialTool,
+  onActivityChange,
 }: {
   countryCode?: string
   locale: Locale
   initialTool?: AppMode
+  onActivityChange?: (active: boolean) => void
 }) {
   const cc = countryCode ?? "ni"
   const copy = homeCopy[locale]
@@ -111,6 +106,18 @@ export function LlmHome({
     setHasStreamChunk,
   } = useChatUI()
 
+  const activeRequestRef = useRef<ActiveRequest | null>(null)
+  const [requestNotice, setRequestNotice] = useState<RequestNotice | null>(null)
+
+  const abortActiveRequest = useCallback(() => {
+    const activeRequest = activeRequestRef.current
+    if (!activeRequest) return
+    activeRequestRef.current = null
+    activeRequest.controller.abort()
+  }, [])
+
+  useEffect(() => abortActiveRequest, [abortActiveRequest])
+
   const searchParams = useSearchParams()
   const toolFromUrl = searchParams?.get("tool")
 
@@ -126,36 +133,59 @@ export function LlmHome({
     return "chat"
   })
 
-  const prevToolFromUrl = useRef<string | null>(undefined)
-  if (prevToolFromUrl.current === undefined) {
-    prevToolFromUrl.current = toolFromUrl
-  } else if (toolFromUrl !== prevToolFromUrl.current) {
-    prevToolFromUrl.current = toolFromUrl
+  useEffect(() => {
     if (isAppMode(toolFromUrl) && toolFromUrl !== "chat") {
+      // The URL is an external navigation source that can change without remounting.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setMode(toolFromUrl)
     }
-  }
+  }, [toolFromUrl])
+
+  useEffect(() => {
+    onActivityChange?.(messages.length > 0 || mode !== "chat")
+  }, [messages.length, mode, onActivityChange])
 
   const resetConversation = () => {
+    abortActiveRequest()
     resetMessages()
     setMode("chat")
+    setLoading(false)
     setTyping(false)
+    setTypingMode("idle")
+    setStreamingReply(false)
+    setHasStreamChunk(false)
+    setRequestNotice(null)
   }
 
   const sendLegalQuery = async (text: string) => {
+    if (activeRequestRef.current) return
+
+    const request = {
+      id: crypto.randomUUID(),
+      controller: new AbortController(),
+    }
+    activeRequestRef.current = request
+    const isCurrentRequest = () =>
+      activeRequestRef.current?.id === request.id &&
+      !request.controller.signal.aborted
+
     setLoading(true)
     setTyping(true)
     setTypingMode("searching")
+    setRequestNotice(null)
     const docsLink = getLegalDocsLink(cc)
     const fallbackMessage = copy.fallback(docsLink)
     const assistantMessageId = crypto.randomUUID()
     let assistantMessageCreated = false
+    let streamedText = ""
+    let reasoningText = ""
+    let receivedChunk = false
 
     setStreamingReply(true)
     setHasStreamChunk(false)
 
     const ensureAssistantMessage = () => {
-      if (assistantMessageCreated) return
+      if (!isCurrentRequest() || assistantMessageCreated) return
       assistantMessageCreated = true
       setMessages((current) => [
         ...current,
@@ -164,176 +194,169 @@ export function LlmHome({
     }
 
     const showAssistantMessage = (message: string) => {
+      if (!isCurrentRequest()) return
       ensureAssistantMessage()
       setMessageText(assistantMessageId, message)
+    }
+
+    const markFirstChunk = () => {
+      if (receivedChunk || !isCurrentRequest()) return
+      receivedChunk = true
+      setHasStreamChunk(true)
+      setTyping(false)
+      setTypingMode("generating")
+    }
+
+    const handleEvents = (
+      events: ReturnType<typeof parseChatStreamBuffer>["events"]
+    ) => {
+      for (const event of events) {
+        if (!isCurrentRequest()) return
+
+        if (event.type === "text") {
+          streamedText += event.content
+          if (streamedText.trim()) markFirstChunk()
+          ensureAssistantMessage()
+          setMessageText(assistantMessageId, streamedText)
+        } else if (event.type === "reasoning") {
+          reasoningText += event.content
+          markFirstChunk()
+          ensureAssistantMessage()
+          setMessageReasoning(assistantMessageId, reasoningText)
+        } else if (event.type === "topics") {
+          try {
+            const value: unknown = JSON.parse(event.content)
+            if (Array.isArray(value)) {
+              const topics = value.filter(
+                (topic): topic is string => typeof topic === "string"
+              )
+              if (topics.length > 0) {
+                ensureAssistantMessage()
+                setMessageTopics(assistantMessageId, topics)
+              }
+            }
+          } catch {
+            // Ignore malformed topic metadata.
+          }
+        } else {
+          throw new Error(event.content)
+        }
+      }
     }
 
     try {
       const res = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        signal: request.controller.signal,
         body: JSON.stringify({
           messages: [{ role: "user", parts: [{ type: "text", text }] }],
           countryCode: cc,
         }),
       })
+      if (!isCurrentRequest()) return
+
       if (!res.ok) {
-        setStreamingReply(false)
-        setTypingMode("idle")
         const errorMessage = await res
           .json()
           .then((data: { error?: unknown }) =>
             typeof data.error === "string" ? data.error : undefined
           )
           .catch(() => undefined)
+        if (!isCurrentRequest()) return
         showAssistantMessage(copy.fallback(docsLink, errorMessage))
+        setRequestNotice({
+          kind: "error",
+          text: copy.responseFailed,
+        })
         return
       }
 
       if (!res.body) {
-        setStreamingReply(false)
-        setTypingMode("idle")
         showAssistantMessage(fallbackMessage)
         return
       }
 
-      ensureAssistantMessage()
       setTypingMode("thinking")
 
       const reader = res.body.getReader()
       const decoder = new TextDecoder()
-      let streamedText = ""
-      let visibleText = ""
-      let reasoningText = ""
-      let receivedChunk = false
       let buffer = ""
-
-      const revealText = async (targetText: string) => {
-        ensureAssistantMessage()
-        while (visibleText.length < targetText.length) {
-          const remaining = targetText.length - visibleText.length
-          const step = remaining > 80 ? 5 : remaining > 30 ? 3 : 2
-          visibleText = targetText.slice(0, visibleText.length + step)
-          setMessageText(assistantMessageId, visibleText)
-          await wait(18)
-        }
-      }
 
       while (true) {
         const { value, done } = await reader.read()
+        if (!isCurrentRequest()) return
         if (done) break
 
         buffer += decoder.decode(value, { stream: true })
-
-        const parts = buffer.split("\n\n")
-        buffer = parts.pop() || ""
-
-        for (const part of parts) {
-          const match = part.match(/^data: (.+)$/m)
-          if (!match) continue
-
-          try {
-            const parsed = JSON.parse(match[1])
-            if (parsed.type === "text") {
-              streamedText += parsed.content
-              if (!receivedChunk && streamedText.trim().length > 0) {
-                receivedChunk = true
-                setHasStreamChunk(true)
-                setTyping(false)
-                setTypingMode("generating")
-              }
-              await revealText(streamedText)
-            } else if (parsed.type === "reasoning") {
-              reasoningText += parsed.content
-              ensureAssistantMessage()
-              if (!receivedChunk) {
-                receivedChunk = true
-                setHasStreamChunk(true)
-                setTyping(false)
-                setTypingMode("generating")
-              }
-              setMessageReasoning(assistantMessageId, reasoningText)
-            } else if (parsed.type === "topics") {
-              ensureAssistantMessage()
-              try {
-                const topics = JSON.parse(parsed.content)
-                if (Array.isArray(topics) && topics.length > 0) {
-                  setMessageTopics(assistantMessageId, topics)
-                }
-              } catch {
-                // skip invalid topics
-              }
-            }
-          } catch {
-            // skip invalid SSE events
-          }
-        }
+        const parsed = parseChatStreamBuffer(buffer)
+        buffer = parsed.remainder
+        handleEvents(parsed.events)
       }
 
-      const finalChunk = decoder.decode()
-      if (finalChunk) {
-        buffer += finalChunk
-        const parts = buffer.split("\n\n")
-        for (const part of parts) {
-          const match = part.match(/^data: (.+)$/m)
-          if (!match) continue
-          try {
-            const parsed = JSON.parse(match[1])
-            if (parsed.type === "text") {
-              streamedText += parsed.content
-              if (!receivedChunk && streamedText.trim().length > 0) {
-                receivedChunk = true
-                setHasStreamChunk(true)
-                setTyping(false)
-                setTypingMode("generating")
-              }
-              await revealText(streamedText)
-            } else if (parsed.type === "reasoning") {
-              reasoningText += parsed.content
-              ensureAssistantMessage()
-              if (!receivedChunk) {
-                receivedChunk = true
-                setHasStreamChunk(true)
-                setTyping(false)
-                setTypingMode("generating")
-              }
-              setMessageReasoning(assistantMessageId, reasoningText)
-            }
-          } catch {
-            // skip
-          }
-        }
-      }
+      buffer += decoder.decode()
+      handleEvents(parseChatStreamBuffer(buffer, true).events)
 
       if (!streamedText.trim()) {
         showAssistantMessage(fallbackMessage)
       }
     } catch (error) {
-      showAssistantMessage(
-        copy.fallback(
-          docsLink,
-          error instanceof Error ? error.message : undefined
+      if (
+        request.controller.signal.aborted ||
+        !isCurrentRequest() ||
+        (error instanceof DOMException && error.name === "AbortError")
+      ) {
+        return
+      }
+
+      if (!streamedText.trim()) {
+        showAssistantMessage(
+          copy.fallback(
+            docsLink,
+            error instanceof Error ? error.message : undefined
+          )
         )
-      )
+      }
+      setRequestNotice({
+        kind: "error",
+        text: copy.responseFailed,
+      })
     } finally {
-      setTyping(false)
-      setTypingMode("idle")
-      setStreamingReply(false)
-      setHasStreamChunk(false)
-      setLoading(false)
+      if (activeRequestRef.current?.id === request.id) {
+        activeRequestRef.current = null
+        setTyping(false)
+        setTypingMode("idle")
+        setStreamingReply(false)
+        setHasStreamChunk(false)
+        setLoading(false)
+      }
     }
   }
 
   const onStop = useCallback(() => {
+    if (!activeRequestRef.current) return
+    abortActiveRequest()
     setLoading(false)
     setTyping(false)
     setTypingMode("idle")
     setStreamingReply(false)
     setHasStreamChunk(false)
-  }, [setLoading, setTyping, setStreamingReply, setHasStreamChunk, setTypingMode])
+    setRequestNotice({
+      kind: "cancelled",
+      text: copy.responseStopped,
+    })
+  }, [
+    abortActiveRequest,
+    copy.responseStopped,
+    setHasStreamChunk,
+    setLoading,
+    setStreamingReply,
+    setTyping,
+    setTypingMode,
+  ])
 
   const sendText = async (text: string) => {
-    if (!text || isLoading) return
+    if (!text || activeRequestRef.current) return
     append("user", text)
 
     if (shouldStartGuidedFlow(text, locale)) {
@@ -346,7 +369,7 @@ export function LlmHome({
 
   const onSend = async () => {
     const text = input.trim()
-    if (!text || isLoading) return
+    if (!text || activeRequestRef.current) return
     setInput("")
     await sendText(text)
   }
@@ -396,6 +419,7 @@ export function LlmHome({
       onSend={onSend}
       isLoading={isLoading}
       onStop={onStop}
+      requestNotice={requestNotice}
     />
   )
 }

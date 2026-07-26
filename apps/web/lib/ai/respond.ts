@@ -17,8 +17,9 @@ export async function generateLaborResponse(input: {
   countryCode: string
   userMessageText: string
   modelMessages?: ModelMessage[]
+  abortSignal?: AbortSignal
 }) {
-  const { countryCode, userMessageText, modelMessages } = input
+  const { countryCode, userMessageText, modelMessages, abortSignal } = input
 
   if (
     !SUPPORTED_COUNTRIES.includes(
@@ -28,7 +29,9 @@ export async function generateLaborResponse(input: {
     throw new Error(`Pais no soportado: ${countryCode}`)
   }
 
-  const retrieval = await retrieveLegalContext(countryCode, userMessageText)
+  const retrieval = await retrieveLegalContext(countryCode, userMessageText, {
+    signal: abortSignal,
+  })
 
   const systemPrompt = buildRagSystemPrompt({
     countryCode,
@@ -52,6 +55,7 @@ export async function generateLaborResponse(input: {
       temperature: chatModelConfig.temperature,
       topP: chatModelConfig.topP,
       providerOptions: chatModelConfig.providerOptions,
+      abortSignal,
       stopWhen: stepCountIs(4),
       tools: {
         legalCorpusLookup: tool({
@@ -84,6 +88,7 @@ export async function generateLaborResponse(input: {
           execute: async ({ topic, section }) => {
             const result = await retrieveLegalContext(countryCode, topic, {
               section,
+              signal: abortSignal,
             })
             return JSON.stringify({
               query: topic,

@@ -599,11 +599,7 @@ const GridCell = ({
           height: cellSize,
           backgroundColor: color,
           borderRadius,
-          boxShadow: `
-            0 0 ${glowSize * 0.3}px ${color},
-            0 0 ${glowSize * 0.6}px ${color}40,
-            0 0 ${glowSize * 1.2}px ${color}20
-          `,
+          boxShadow: `0 0 ${glowSize * 0.6}px color-mix(in oklch, ${color} 30%, transparent)`,
         }}
       />
     );
@@ -627,11 +623,7 @@ const GridCell = ({
         height: cellSize,
         backgroundColor: color,
         borderRadius,
-        boxShadow: `
-          0 0 ${glowSize * 0.3}px ${color},
-          0 0 ${glowSize * 0.6}px ${color}40,
-          0 0 ${glowSize * 1.2}px ${color}20
-        `,
+        boxShadow: `0 0 ${glowSize * 0.6}px color-mix(in oklch, ${color} 30%, transparent)`,
       }}
       transition={{
         duration: cycleDuration / 1000,

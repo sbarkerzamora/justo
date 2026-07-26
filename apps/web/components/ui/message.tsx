@@ -47,6 +47,7 @@ const MessageAvatar = ({
 export type MessageContentProps = {
   children: React.ReactNode
   markdown?: boolean
+  variant?: "assistant" | "user"
   className?: string
 } & Omit<React.ComponentProps<typeof Markdown>, "children"> &
   Omit<React.HTMLProps<HTMLDivElement>, "children">
@@ -54,11 +55,15 @@ export type MessageContentProps = {
 const MessageContent = ({
   children,
   markdown = false,
+  variant = "assistant",
   className,
   ...props
 }: MessageContentProps) => {
   const classNames = cn(
-    "prose rounded-lg bg-secondary p-2 break-words whitespace-normal text-foreground",
+    "min-w-0 rounded-2xl border px-4 py-3 break-words whitespace-normal",
+    variant === "user"
+      ? "border-primary bg-primary text-primary-foreground"
+      : "border-border bg-card text-card-foreground",
     className
   )
 

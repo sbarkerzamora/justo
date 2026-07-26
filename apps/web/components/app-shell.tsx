@@ -276,6 +276,7 @@ export function AppShell({
       <div className="py-4">
         <Link
           href="/"
+          aria-label={expanded ? undefined : "Justo"}
           prefetch={false}
           onClick={onNavigate}
           className={cn(
@@ -308,7 +309,11 @@ export function AppShell({
             push={push}
             open={expanded}
           />
-          <ThemeToggle resolvedTheme={resolvedTheme} setTheme={setTheme} />
+          <ThemeToggle
+            locale={locale}
+            resolvedTheme={resolvedTheme}
+            setTheme={setTheme}
+          />
         </div>
         {expanded ? (
           <a
@@ -336,6 +341,7 @@ export function AppShell({
             href="https://github.com/sbarkerzamora/justo"
             target="_blank"
             rel="noreferrer"
+            aria-label="GitHub"
             className="flex items-center justify-center rounded-lg border border-sidebar-border p-1.5 text-sidebar-foreground/60 transition-colors hover:bg-sidebar-accent hover:text-sidebar-foreground"
           >
             <IconBrandGithub className="size-4" />
@@ -349,6 +355,7 @@ export function AppShell({
             <Link
               key={link.label}
               href={link.href}
+              aria-label={expanded ? undefined : link.label}
               prefetch={false}
               className={cn(
                 "flex items-center gap-2 rounded-lg px-2 py-2 text-sm text-sidebar-foreground transition-colors hover:bg-sidebar-accent",
@@ -415,6 +422,7 @@ export function AppShell({
             <Link
               key={link.label}
               href={link.href}
+              aria-label={expanded ? undefined : link.label}
               prefetch={false}
               className={cn(
                 "flex items-center gap-2 rounded-lg px-2 py-2 text-sm text-sidebar-foreground transition-colors hover:bg-sidebar-accent",
@@ -622,7 +630,10 @@ export function AppShell({
                     push(localizedCountryPath(locale as "es" | "en", nextCc))
                   }
                 >
-                  <SelectTrigger className="h-7 w-auto gap-1.5 rounded-lg border-border bg-transparent px-2 py-0 text-[11px] font-medium text-foreground hover:bg-accent">
+                  <SelectTrigger
+                    aria-label={t("Seleccionar pais", "Select country")}
+                    className="h-7 w-auto gap-1.5 rounded-lg border-border bg-transparent px-2 py-0 text-[11px] font-medium text-foreground hover:bg-accent"
+                  >
                     <Image
                       src={`https://flagcdn.com/w40/${info?.flag ?? country}.png`}
                       alt={info?.name ?? country}
@@ -663,6 +674,7 @@ export function AppShell({
 
               <Link
                 href="/"
+                aria-label={t("Inicio", "Home")}
                 prefetch={false}
                 className="flex items-center md:hidden"
               >
@@ -710,6 +722,7 @@ export function AppShell({
                     key={link.label}
                     href={link.href}
                     prefetch={false}
+                    aria-label={link.label}
                     className="inline-flex h-8 items-center justify-center gap-1.5 rounded-lg border border-border bg-card px-2 text-xs font-medium text-foreground transition-colors hover:bg-accent sm:px-2.5"
                   >
                     {link.icon}
@@ -720,6 +733,7 @@ export function AppShell({
                   href="https://github.com/sbarkerzamora/justo"
                   target="_blank"
                   rel="noreferrer"
+                  aria-label="GitHub"
                   className="inline-flex size-8 items-center justify-center rounded-lg border border-border bg-card text-foreground transition-colors hover:bg-accent"
                 >
                   <IconBrandGithub className="size-4" />
@@ -792,6 +806,7 @@ function LanguageToggle({
         type="button"
         onClick={() => navigateTo(current === "es" ? "en" : "es")}
         className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-sidebar-border text-[11px] font-medium text-sidebar-foreground/70 transition-colors hover:bg-sidebar-accent hover:text-sidebar-foreground"
+        aria-label={current === "es" ? "Cambiar a ingles" : "Switch to Spanish"}
       >
         {current.toUpperCase()}
       </button>
@@ -829,9 +844,11 @@ function LanguageToggle({
 }
 
 function ThemeToggle({
+  locale,
   resolvedTheme,
   setTheme,
 }: {
+  locale: string
   resolvedTheme?: string
   setTheme: (theme: string) => void
 }) {
@@ -842,6 +859,15 @@ function ThemeToggle({
       type="button"
       onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
       className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-sidebar-border text-sidebar-foreground/70 transition-colors hover:bg-sidebar-accent hover:text-sidebar-foreground"
+      aria-label={
+        resolvedTheme === "dark"
+          ? locale === "en"
+            ? "Use light theme"
+            : "Usar tema claro"
+          : locale === "en"
+            ? "Use dark theme"
+            : "Usar tema oscuro"
+      }
     >
       {!mounted ? (
         <div className="size-3.5 rounded-full border border-sidebar-border" />

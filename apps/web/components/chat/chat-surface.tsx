@@ -5,6 +5,7 @@ import { IconArrowDown } from "@tabler/icons-react"
 import type { Locale } from "@/lib/i18n"
 import { homeCopy } from "@/lib/home-copy"
 import type { AppMode, ChatAction, ChatMessage } from "@/components/chat/types"
+import type { RequestNotice } from "@/components/chat/types"
 import { cn } from "@/lib/utils"
 import { JustoOrbAvatar } from "@/components/chat/justo-orb-avatar"
 import { ChatTypingIndicator } from "@/components/chat/chat-typing-indicator"
@@ -39,6 +40,7 @@ export function ChatSurface({
   onSend,
   isLoading,
   onStop,
+  requestNotice,
 }: {
   cc: string
   countryName: string
@@ -57,13 +59,17 @@ export function ChatSurface({
   onSend: () => Promise<void>
   isLoading: boolean
   onStop: () => void
+  requestNotice: RequestNotice | null
 }) {
   const scrollRef = useRef<HTMLDivElement>(null)
   const composerRef = useRef<HTMLDivElement>(null)
   const shouldStickRef = useRef(true)
   const [composerHeight, setComposerHeight] = useState(160)
   const [isAtBottom, setIsAtBottom] = useState(true)
-  const lastMessageText = messages.at(-1)?.text
+  const lastMessage = messages.at(-1)
+  const lastMessageText = lastMessage?.text
+  const lastMessageReasoning = lastMessage?.reasoning
+  const lastMessageTopics = lastMessage?.topics?.join("|")
 
   useEffect(() => {
     const composer = composerRef.current
@@ -72,7 +78,9 @@ export function ChatSurface({
     const observer = new ResizeObserver(([entry]) => {
       const borderBox = entry.borderBoxSize?.[0]
       const nextHeight =
-        borderBox?.blockSize ?? composer.offsetHeight ?? entry.contentRect.height
+        borderBox?.blockSize ??
+        composer.offsetHeight ??
+        entry.contentRect.height
       setComposerHeight(Math.ceil(nextHeight))
     })
     observer.observe(composer)
@@ -87,7 +95,14 @@ export function ChatSurface({
     requestAnimationFrame(() => {
       scrollElement.scrollTop = scrollElement.scrollHeight
     })
-  }, [messages.length, lastMessageText, isTyping, composerHeight])
+  }, [
+    messages.length,
+    lastMessageText,
+    lastMessageReasoning,
+    lastMessageTopics,
+    isTyping,
+    composerHeight,
+  ])
 
   const updateScrollState = () => {
     const scrollElement = scrollRef.current
@@ -102,7 +117,10 @@ export function ChatSurface({
     if (!scrollElement) return
     shouldStickRef.current = true
     setIsAtBottom(true)
-    scrollElement.scrollTo({ top: scrollElement.scrollHeight, behavior: "smooth" })
+    scrollElement.scrollTo({
+      top: scrollElement.scrollHeight,
+      behavior: "smooth",
+    })
   }
 
   const handleSend = async () => {
@@ -116,9 +134,14 @@ export function ChatSurface({
       <div
         ref={scrollRef}
         onScroll={updateScrollState}
-        className="absolute inset-0 overflow-y-auto overscroll-contain px-1 pt-8 sm:px-2 md:pt-24"
+        className="absolute inset-0 overflow-y-auto overscroll-contain px-1 pt-6 sm:px-2 md:pt-10"
         style={{ paddingBottom: composerHeight + 32 }}
         role="log"
+        aria-label={locale === "en" ? "Conversation" : "Conversación"}
+        aria-busy={isLoading}
+        aria-live="off"
+        aria-relevant="additions"
+        tabIndex={0}
       >
         <ChatMessageList
           cc={cc}
@@ -130,13 +153,14 @@ export function ChatSurface({
           typingMode={typingMode}
           isStreamingReply={isStreamingReply}
           copy={copy}
+          requestNotice={requestNotice}
         />
       </div>
       <button
         type="button"
         onClick={scrollToBottom}
         className={cn(
-          "absolute inset-x-0 bottom-[calc(var(--composer-height,160px)+0.75rem)] z-30 mx-auto flex size-10 items-center justify-center rounded-full border border-border bg-card text-muted-foreground shadow-lg transition-all duration-150 ease-out hover:text-foreground",
+          "absolute inset-x-0 bottom-[calc(var(--composer-height,160px)+0.75rem)] z-30 mx-auto flex size-11 items-center justify-center rounded-full border border-border bg-card text-muted-foreground shadow-sm transition-all duration-150 ease-out hover:border-primary/30 hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none",
           isAtBottom
             ? "pointer-events-none translate-y-4 scale-95 opacity-0"
             : "translate-y-0 scale-100 opacity-100"
@@ -150,7 +174,7 @@ export function ChatSurface({
       </button>
       <div
         ref={composerRef}
-        className="absolute inset-x-0 bottom-0 z-40 bg-gradient-to-t from-background via-background/95 to-transparent px-1 pt-10 pb-[max(1rem,env(safe-area-inset-bottom))] sm:px-2"
+        className="absolute inset-x-0 bottom-0 z-40 bg-background px-1 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] sm:px-2"
       >
         <ChatInputPanel
           chatActions={chatActions}
@@ -179,6 +203,7 @@ function ChatMessageList({
   typingMode,
   isStreamingReply,
   copy,
+  requestNotice,
 }: {
   cc: string
   countryName: string
@@ -189,16 +214,14 @@ function ChatMessageList({
   typingMode: "idle" | "searching" | "thinking" | "generating"
   isStreamingReply: boolean
   copy: (typeof homeCopy)[Locale]
+  requestNotice: RequestNotice | null
 }) {
-  const lastAssistantId = [...messages]
-    .reverse()
-    .find((message) => message.role === "assistant")?.id
-
   return (
-    <div className="mx-auto flex w-full max-w-5xl min-w-0 flex-col gap-2.5 sm:gap-3">
-      {messages.map((message) => {
-        const isLastAssistant =
-          message.role === "assistant" && message.id === lastAssistantId
+    <div className="mx-auto flex w-full max-w-[52rem] min-w-0 flex-col gap-3 sm:gap-4">
+      {messages.map((message, index) => {
+        const startsAssistantBlock =
+          message.role === "assistant" &&
+          (index === 0 || messages[index - 1]?.role !== "assistant")
 
         return (
           <Message
@@ -208,17 +231,25 @@ function ChatMessageList({
               message.role === "user" ? "justify-end" : "justify-start"
             )}
           >
-            {isLastAssistant ? <JustoOrbAvatar cc={cc} /> : null}
+            {startsAssistantBlock ? <JustoOrbAvatar cc={cc} /> : null}
             <MessageContent
+              variant={message.role}
               className={cn(
-                "min-w-0 rounded-2xl px-3 py-2.5 text-sm leading-relaxed sm:px-4",
+                "w-fit min-w-0 text-base leading-7",
                 message.role === "user"
-                  ? "max-w-[88%] bg-primary text-primary-foreground sm:max-w-[85%] prose-p:text-primary-foreground prose-strong:text-primary-foreground prose-li:text-primary-foreground"
-                  : "max-w-[85%] text-foreground"
+                  ? "ml-auto max-w-[min(80%,42rem)]"
+                  : cn(
+                      "max-w-[calc(100%-2.75rem)]",
+                      !startsAssistantBlock && "ml-11"
+                    )
               )}
             >
               {message.role === "assistant" && message.reasoning ? (
-                <Reasoning isStreaming={isStreamingReply && isLastAssistant}>
+                <Reasoning
+                  isStreaming={
+                    isStreamingReply && message.id === messages.at(-1)?.id
+                  }
+                >
                   <ReasoningTrigger className="mb-2 text-xs font-medium">
                     {locale === "en" ? "Show reasoning" : "Ver razonamiento"}
                   </ReasoningTrigger>
@@ -254,6 +285,16 @@ function ChatMessageList({
           typingMessages={copy.typingMessages}
         />
       ) : null}
+      <p className="sr-only" role="status">
+        {!isStreamingReply &&
+        !requestNotice &&
+        messages.length > 0 &&
+        messages.at(-1)?.role === "assistant"
+          ? locale === "en"
+            ? "Response complete"
+            : "Respuesta completa"
+          : ""}
+      </p>
     </div>
   )
 }

@@ -80,6 +80,9 @@ type HomeCopy = {
   useInteractiveOptions: string
   recalculateHint: string
   fallbackReason: string
+  responseFailed: string
+  responseStopped: string
+  calculationProgress: string
   fallback: (docsLink: string, errorMessage?: string) => string
   settlementWelcomeTitle: string
   settlementWelcomeDescription: string
@@ -262,6 +265,9 @@ export const homeCopy: Record<Locale, HomeCopy> = {
     useInteractiveOptions: "Usa las opciones interactivas para continuar.",
     recalculateHint: "Si deseas recalcular, pulsa Iniciar calculo nuevamente.",
     fallbackReason: "El proveedor de IA no completo la respuesta.",
+    responseFailed: "No se pudo completar la respuesta.",
+    responseStopped: "Respuesta detenida.",
+    calculationProgress: "Progreso del cálculo",
     fallback: (docsLink, errorMessage) => {
       const reason = errorMessage
         ? `Detalle: ${errorMessage}`
@@ -447,6 +453,9 @@ export const homeCopy: Record<Locale, HomeCopy> = {
     recalculateHint:
       "If you want to recalculate, press Start guided calculation again.",
     fallbackReason: "The AI provider did not complete the response.",
+    responseFailed: "The response could not be completed.",
+    responseStopped: "Response stopped.",
+    calculationProgress: "Calculation progress",
     fallback: (docsLink, errorMessage) => {
       const reason = errorMessage
         ? `Detail: ${errorMessage}`
