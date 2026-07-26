@@ -48,7 +48,7 @@
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
   --font-mono: var(--font-geist-mono), monospace;
-  --font-serif: Georgia, serif;
+  --font-serif: georgia, serif;
   --radius: 0.5rem;
   --tracking-tighter: calc(var(--tracking-normal) - 0.05em);
   --tracking-tight: calc(var(--tracking-normal) - 0.025em);
@@ -130,7 +130,7 @@
   --sidebar-border: oklch(0.88 0.01 220);
   --sidebar-ring: oklch(0.5 0.11 245);
   --destructive-foreground: oklch(0.985 0.004 230);
-  --font-serif: Georgia, serif;
+  --font-serif: georgia, serif;
   --shadow-color: oklch(0.2 0.015 230);
   --shadow-opacity: 0.18;
   --shadow-blur: 2px;
@@ -189,7 +189,7 @@
   --sidebar-ring: oklch(0.7 0.11 245);
   --destructive-foreground: oklch(0.17 0.012 235);
   --radius: 0.5rem;
-  --font-serif: Georgia, serif;
+  --font-serif: georgia, serif;
   --shadow-color: oklch(0.08 0.01 235);
   --shadow-opacity: 0.18;
   --shadow-blur: 2px;

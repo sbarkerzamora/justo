@@ -136,7 +136,7 @@ export function ChatInputPanel({
               : "Escribe tu consulta laboral..."
           }
           disabled={isLoading}
-          className="min-h-16 pr-12 pb-12 text-base leading-6 text-foreground placeholder:text-muted-foreground"
+          className="min-h-16 pr-12 pb-14 text-base leading-6 text-foreground placeholder:text-muted-foreground"
         />
         <PromptInputActions
           className={cn(

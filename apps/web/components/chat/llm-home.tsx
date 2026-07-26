@@ -267,10 +267,7 @@ export function LlmHome({
         showAssistantMessage(copy.fallback(docsLink, errorMessage))
         setRequestNotice({
           kind: "error",
-          text:
-            locale === "en"
-              ? "The response could not be completed."
-              : "No se pudo completar la respuesta.",
+          text: copy.responseFailed,
         })
         return
       }
@@ -322,19 +319,17 @@ export function LlmHome({
       }
       setRequestNotice({
         kind: "error",
-        text:
-          locale === "en"
-            ? "The response could not be completed."
-            : "No se pudo completar la respuesta.",
+        text: copy.responseFailed,
       })
     } finally {
-      if (activeRequestRef.current?.id !== request.id) return
-      activeRequestRef.current = null
-      setTyping(false)
-      setTypingMode("idle")
-      setStreamingReply(false)
-      setHasStreamChunk(false)
-      setLoading(false)
+      if (activeRequestRef.current?.id === request.id) {
+        activeRequestRef.current = null
+        setTyping(false)
+        setTypingMode("idle")
+        setStreamingReply(false)
+        setHasStreamChunk(false)
+        setLoading(false)
+      }
     }
   }
 
@@ -348,11 +343,11 @@ export function LlmHome({
     setHasStreamChunk(false)
     setRequestNotice({
       kind: "cancelled",
-      text: locale === "en" ? "Response stopped." : "Respuesta detenida.",
+      text: copy.responseStopped,
     })
   }, [
     abortActiveRequest,
-    locale,
+    copy.responseStopped,
     setHasStreamChunk,
     setLoading,
     setStreamingReply,

@@ -309,7 +309,11 @@ export function AppShell({
             push={push}
             open={expanded}
           />
-          <ThemeToggle resolvedTheme={resolvedTheme} setTheme={setTheme} />
+          <ThemeToggle
+            locale={locale}
+            resolvedTheme={resolvedTheme}
+            setTheme={setTheme}
+          />
         </div>
         {expanded ? (
           <a
@@ -840,9 +844,11 @@ function LanguageToggle({
 }
 
 function ThemeToggle({
+  locale,
   resolvedTheme,
   setTheme,
 }: {
+  locale: string
   resolvedTheme?: string
   setTheme: (theme: string) => void
 }) {
@@ -854,7 +860,13 @@ function ThemeToggle({
       onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
       className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-sidebar-border text-sidebar-foreground/70 transition-colors hover:bg-sidebar-accent hover:text-sidebar-foreground"
       aria-label={
-        resolvedTheme === "dark" ? "Usar tema claro" : "Usar tema oscuro"
+        resolvedTheme === "dark"
+          ? locale === "en"
+            ? "Use light theme"
+            : "Usar tema claro"
+          : locale === "en"
+            ? "Use dark theme"
+            : "Usar tema oscuro"
       }
     >
       {!mounted ? (

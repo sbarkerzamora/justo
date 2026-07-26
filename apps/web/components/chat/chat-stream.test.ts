@@ -22,6 +22,7 @@ describe("parseChatStreamBuffer", () => {
     const second = parseChatStreamBuffer(first.remainder + 'la"}\n\n')
 
     expect(first.events).toEqual([])
+    expect(first.remainder).toBe('data: {"type":"text","content":"Ho')
     expect(second.events).toEqual([{ type: "text", content: "Hola" }])
   })
 
@@ -43,5 +44,15 @@ describe("parseChatStreamBuffer", () => {
     )
 
     expect(result.events).toEqual([{ type: "text", content: "ok" }])
+  })
+
+  test("parses error events", () => {
+    const result = parseChatStreamBuffer(
+      frame("error", "No se pudo completar la respuesta.")
+    )
+
+    expect(result.events).toEqual([
+      { type: "error", content: "No se pudo completar la respuesta." },
+    ])
   })
 })

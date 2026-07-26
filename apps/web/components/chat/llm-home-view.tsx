@@ -68,6 +68,17 @@ const PreavisoTool = dynamic(
   { loading: ToolLoading }
 )
 
+const toolComponents: Record<AppMode, typeof SettlementTool | null> = {
+  chat: null,
+  settlement: SettlementTool,
+  vacations: VacationsTool,
+  "salary-net": SalaryNetTool,
+  bonus: BonusTool,
+  termination: TerminationTool,
+  contract: ContractTool,
+  preaviso: PreavisoTool,
+}
+
 export function LlmHomeView(props: {
   cc: string
   countryName: string
@@ -181,78 +192,18 @@ export function LlmHomeView(props: {
     },
   ]
 
-  const activeTool =
-    mode === "settlement" ? (
-      <SettlementTool
-        countryCode={cc}
-        countryName={countryName}
-        locale={locale}
-        currencyLabel={currencyLabel}
-        fmt={fmt}
-        onComplete={onToolComplete}
-        onCancel={onToolCancel}
-      />
-    ) : mode === "salary-net" ? (
-      <SalaryNetTool
-        countryCode={cc}
-        countryName={countryName}
-        locale={locale}
-        currencyLabel={currencyLabel}
-        fmt={fmt}
-        onComplete={onToolComplete}
-        onCancel={onToolCancel}
-      />
-    ) : mode === "bonus" ? (
-      <BonusTool
-        countryCode={cc}
-        countryName={countryName}
-        locale={locale}
-        currencyLabel={currencyLabel}
-        fmt={fmt}
-        onComplete={onToolComplete}
-        onCancel={onToolCancel}
-      />
-    ) : mode === "termination" ? (
-      <TerminationTool
-        countryCode={cc}
-        countryName={countryName}
-        locale={locale}
-        currencyLabel={currencyLabel}
-        fmt={fmt}
-        onComplete={onToolComplete}
-        onCancel={onToolCancel}
-      />
-    ) : mode === "contract" ? (
-      <ContractTool
-        countryCode={cc}
-        countryName={countryName}
-        locale={locale}
-        currencyLabel={currencyLabel}
-        fmt={fmt}
-        onComplete={onToolComplete}
-        onCancel={onToolCancel}
-      />
-    ) : mode === "preaviso" ? (
-      <PreavisoTool
-        countryCode={cc}
-        countryName={countryName}
-        locale={locale}
-        currencyLabel={currencyLabel}
-        fmt={fmt}
-        onComplete={onToolComplete}
-        onCancel={onToolCancel}
-      />
-    ) : mode === "vacations" ? (
-      <VacationsTool
-        countryCode={cc}
-        countryName={countryName}
-        locale={locale}
-        currencyLabel={currencyLabel}
-        fmt={fmt}
-        onComplete={onToolComplete}
-        onCancel={onToolCancel}
-      />
-    ) : null
+  const ActiveTool = toolComponents[mode]
+  const activeTool = ActiveTool ? (
+    <ActiveTool
+      countryCode={cc}
+      countryName={countryName}
+      locale={locale}
+      currencyLabel={currencyLabel}
+      fmt={fmt}
+      onComplete={onToolComplete}
+      onCancel={onToolCancel}
+    />
+  ) : null
 
   return (
     <section
@@ -262,14 +213,15 @@ export function LlmHomeView(props: {
         isChatMode && messages.length === 0 ? "pt-0" : "pt-4 md:pt-6"
       )}
     >
-      {requestNotice ? (
-        <p
-          role={requestNotice.kind === "error" ? "alert" : "status"}
-          className="mx-auto mb-3 w-full max-w-[52rem] rounded-xl border border-border bg-card px-4 py-3 text-sm text-muted-foreground"
-        >
-          {requestNotice.text}
-        </p>
-      ) : null}
+      <p
+        role={requestNotice?.kind === "error" ? "alert" : "status"}
+        className={cn(
+          "mx-auto mb-3 w-full max-w-[52rem] rounded-xl border border-border bg-card px-4 py-3 text-sm text-muted-foreground",
+          !requestNotice && "sr-only"
+        )}
+      >
+        {requestNotice?.text ?? ""}
+      </p>
       {isChatMode && messages.length === 0 ? (
         <AnimatePresence mode="wait">
           <motion.div
@@ -337,7 +289,7 @@ export function LlmHomeView(props: {
               ref={toolPanelRef}
               tabIndex={-1}
               aria-label={
-                locale === "en" ? "Calculation tool" : "Herramienta de calculo"
+                locale === "en" ? "Calculation tool" : "Herramienta de cálculo"
               }
               className={cn(
                 "flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto overscroll-contain outline-none",

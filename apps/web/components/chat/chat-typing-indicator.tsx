@@ -31,15 +31,17 @@ export function ChatTypingIndicator({
   return (
     <div className="flex max-w-[92%] justify-start pl-11" role="status">
       <div className="flex min-h-11 items-center gap-2 rounded-full border border-border bg-card px-3 text-primary shadow-xs">
-        <GridLoader
-          blur={0}
-          color="var(--primary)"
-          gap={0.5}
-          mode={config.mode}
-          pattern={config.pattern}
-          rounded={false}
-          size={10}
-        />
+        <span aria-hidden="true">
+          <GridLoader
+            blur={0}
+            color="var(--primary)"
+            gap={0.5}
+            mode={config.mode}
+            pattern={config.pattern}
+            rounded={false}
+            size={10}
+          />
+        </span>
         <span className="text-sm font-medium text-muted-foreground">
           {typingMessages[labelIndex] ?? typingMessages[0] ?? ""}
         </span>

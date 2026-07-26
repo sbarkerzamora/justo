@@ -137,9 +137,9 @@ export function ChatSurface({
         className="absolute inset-0 overflow-y-auto overscroll-contain px-1 pt-6 sm:px-2 md:pt-10"
         style={{ paddingBottom: composerHeight + 32 }}
         role="log"
-        aria-label={locale === "en" ? "Conversation" : "Conversacion"}
+        aria-label={locale === "en" ? "Conversation" : "Conversación"}
         aria-busy={isLoading}
-        aria-live="polite"
+        aria-live="off"
         aria-relevant="additions"
         tabIndex={0}
       >
@@ -238,7 +238,10 @@ function ChatMessageList({
                 "w-fit min-w-0 text-base leading-7",
                 message.role === "user"
                   ? "ml-auto max-w-[min(80%,42rem)]"
-                  : "max-w-[calc(100%-2.75rem)]"
+                  : cn(
+                      "max-w-[calc(100%-2.75rem)]",
+                      !startsAssistantBlock && "ml-11"
+                    )
               )}
             >
               {message.role === "assistant" && message.reasoning ? (

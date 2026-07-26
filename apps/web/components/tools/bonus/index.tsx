@@ -400,7 +400,7 @@ export function BonusTool({
         <div
           className="h-2 rounded-full bg-muted"
           role="progressbar"
-          aria-label={locale === "en" ? "Calculation progress" : "Progreso del calculo"}
+          aria-label={copy.calculationProgress}
           aria-valuemin={1}
           aria-valuemax={totalSteps}
           aria-valuenow={progressCurrent}
