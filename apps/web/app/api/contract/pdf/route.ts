@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server"
-import { buildContractPdf } from "@justo/pdf"
-import { contractTool } from "@justo/tools"
+import { buildContractPdf } from "@stephanbarker/justo-pdf"
+import { contractTool } from "@stephanbarker/justo-tools"
 import {
   assembleNicaraguaContract,
   assembleElSalvadorContract,
@@ -16,7 +16,7 @@ import {
   type CountryCode,
   type ContractInputPayload,
   type ContractResult,
-} from "@justo/core"
+} from "@stephanbarker/justo-core"
 import { checkRateLimit } from "@/lib/rate-limit"
 import { getClientIp } from "@/lib/request-utils"
 

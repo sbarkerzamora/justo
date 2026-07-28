@@ -1,6 +1,16 @@
 import { describe, expect, test } from "bun:test"
 
-import { getAvailableTools, getToolBySlug, getTools } from "./registry"
+import {
+  getAvailableToolBySlug,
+  getAvailableTools,
+  getToolById,
+  getToolBySlug,
+  getToolIdBySlug,
+  getTools,
+  isCalculationToolId,
+  isToolId,
+  type ToolId,
+} from "./registry"
 
 describe("tools registry", () => {
   test("includes settlement", () => {
@@ -34,5 +44,19 @@ describe("tools registry", () => {
     expect(tool?.availability).toBe("available")
     expect(tool?.countrySupport).toContain("ni")
     expect(tool?.countrySupport.length).toBe(11)
+  })
+
+  test("exposes canonical IDs and typed ID/slug lookups", () => {
+    const toolId: ToolId = getToolIdBySlug("simulador-terminacion")
+
+    expect(toolId).toBe("termination-simulator")
+    expect(getToolById(toolId)).toBe(getAvailableToolBySlug("simulador-terminacion"))
+    expect(isToolId("preaviso")).toBe(true)
+    expect(isToolId("termination")).toBe(false)
+  })
+
+  test("reports calculation capability from the canonical definition", () => {
+    expect(isCalculationToolId("preaviso")).toBe(true)
+    expect(isCalculationToolId("contract")).toBe(false)
   })
 })

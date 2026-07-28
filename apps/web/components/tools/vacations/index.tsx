@@ -20,8 +20,8 @@ import {
   IconEdit,
   IconAlertCircle,
 } from "@tabler/icons-react"
-import { calculateVacations } from "@justo/tools"
-import type { CountryCode } from "@justo/core"
+import { calculateVacations } from "@stephanbarker/justo-tools"
+import type { CountryCode } from "@stephanbarker/justo-core"
 import type { Locale } from "@/lib/i18n"
 import { homeCopy } from "@/lib/home-copy"
 import type { VacationFormData } from "@/components/tools/tool-types"

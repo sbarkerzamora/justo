@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test"
-import { calculateNicaraguaVacations } from "@justo/core"
+import { calculateNicaraguaVacations } from "@stephanbarker/justo-core"
 
 import { buildVacationsPdf } from "./vacations-pdf"
 

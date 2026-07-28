@@ -14,7 +14,7 @@ import {
   type CountryCode,
   type VacationInput,
   type VacationResult,
-} from "@justo/core"
+} from "@stephanbarker/justo-core"
 import type { CalculationTool } from "./types"
 
 const vacationCalculators: Record<
@@ -109,9 +109,9 @@ const vacationsCountryOverrides: Partial<Record<CountryCode, VOverride>> = {
   },
 }
 
-export const vacationsTool: CalculationTool<VacationInput, VacationResult> = {
-  id: "vacations",
-  slug: "vacaciones",
+export const vacationsTool = {
+  id: "vacations" as const,
+  slug: "vacaciones" as const,
   name: "Vacaciones",
   shortDescription: "Calcula vacaciones acumuladas, gozadas y pendientes.",
   longDescription:
@@ -158,7 +158,7 @@ export const vacationsTool: CalculationTool<VacationInput, VacationResult> = {
     CountryCode,
     { longDescription: string; legalReferences: readonly string[]; corpusVersion: string }
   >,
-}
+} satisfies CalculationTool<VacationInput, VacationResult>
 
 export function calculateVacations(input: VacationInput): VacationResult {
   const calculator = vacationCalculators[input.countryCode]

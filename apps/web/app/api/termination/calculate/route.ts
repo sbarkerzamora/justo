@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server"
-import { terminationTool, calculateTermination } from "@justo/tools"
+import { terminationTool, calculateTermination } from "@stephanbarker/justo-tools"
 import { checkRateLimit } from "@/lib/rate-limit"
 import { getClientIp } from "@/lib/request-utils"
 

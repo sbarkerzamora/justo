@@ -14,7 +14,7 @@ import {
   type BonusInput,
   type BonusResult,
   type CountryCode,
-} from "@justo/core"
+} from "@stephanbarker/justo-core"
 import type { CalculationTool } from "./types"
 
 const bonusCalculators: Record<CountryCode, (input: BonusInput) => BonusResult> = {
@@ -106,9 +106,9 @@ const bonusCountryOverrides: Partial<Record<CountryCode, CountryOverride>> = {
   },
 }
 
-export const bonusTool: CalculationTool<BonusInput, BonusResult> = {
-  id: "bonus",
-  slug: "aguinaldo-decimo-bono",
+export const bonusTool = {
+  id: "bonus" as const,
+  slug: "aguinaldo-decimo-bono" as const,
   name: "Aguinaldo / décimo / bono",
   shortDescription: "Estima pagos proporcionales de bonos laborales por país.",
   longDescription:
@@ -136,7 +136,7 @@ export const bonusTool: CalculationTool<BonusInput, BonusResult> = {
   disclaimer:
     "Resultado informativo generado con reglas determinísticas y corpus legal versionado. No sustituye asesoría legal o contable profesional.",
   countryOverrides: bonusCountryOverrides as Record<CountryCode, CountryOverride>,
-}
+} satisfies CalculationTool<BonusInput, BonusResult>
 
 export function calculateBonus(input: BonusInput): BonusResult {
   const calculator = bonusCalculators[input.countryCode]

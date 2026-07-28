@@ -8,15 +8,15 @@ Adding a country touches 5 layers:
 
 | Layer | Scope |
 |-------|-------|
-| `@justo/core` | Canonical type + per-tool calculators + legal params + tests |
-| `@justo/tools` | Country registry + calculator dispatch + per-country overrides |
+| `@stephanbarker/justo-core` | Canonical type + per-tool calculators + legal params + tests |
+| `@stephanbarker/justo-tools` | Country registry + calculator dispatch + per-country overrides |
 | `apps/web` | UI country config, AI metadata, LLM tool descriptions |
 | `content/legal` | Legal corpus markdown with structured frontmatter |
 | RAG (Upstash) | Vector embeddings for semantic search |
 
 ---
 
-## 1. `@justo/core` — Deterministic Calculations
+## 1. `@stephanbarker/justo-core` — Deterministic Calculations
 
 ### 1.1 Canonical Country Code Type
 
@@ -136,7 +136,7 @@ If the tool schema has a `countryCodes` enum, add the new code:
 
 ---
 
-## 2. `@justo/tools` — Tool Registry
+## 2. `@stephanbarker/justo-tools` — Tool Registry
 
 ### 2.1 Country List
 

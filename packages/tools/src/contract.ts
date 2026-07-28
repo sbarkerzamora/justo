@@ -1,7 +1,7 @@
 import {
   contractInputSchema,
   type CountryCode,
-} from "@justo/core"
+} from "@stephanbarker/justo-core"
 import type { JustoTool } from "./types"
 
 const allCountries = [
@@ -83,11 +83,9 @@ const contractCountryOverrides: Partial<Record<CountryCode, CountryOverride>> = 
   },
 }
 
-export const contractTool: JustoTool & {
-  inputSchema: typeof contractInputSchema
-} = {
-  id: "contract",
-  slug: "generador-contratos",
+export const contractTool = {
+  id: "contract" as const,
+  slug: "generador-contratos" as const,
   name: "Generador de contratos",
   shortDescription:
     "Genera un contrato individual de trabajo listo para imprimir y firmar.",
@@ -125,4 +123,4 @@ export const contractTool: JustoTool & {
   countryOverrides:
     contractCountryOverrides as Partial<Record<CountryCode, CountryOverride>>,
   inputSchema: contractInputSchema,
-}
+} satisfies JustoTool & { inputSchema: typeof contractInputSchema }

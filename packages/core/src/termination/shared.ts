@@ -1,5 +1,6 @@
 import { round2, daysBetween } from "../settlement"
 import type { CurrencyCode } from "../settlement"
+import { parseDateRange } from "../shared/dates"
 import type {
   TerminationInput,
   TerminationLine,
@@ -66,18 +67,7 @@ export function buildTermination(
   input: TerminationInput,
   params: TerminationParams
 ): TerminationResult {
-  const start = new Date(input.startDate)
-  const end = new Date(input.endDate)
-
-  if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) {
-    throw new Error("Fechas inválidas")
-  }
-
-  if (end < start) {
-    throw new Error(
-      "La fecha de salida no puede ser menor que la fecha de inicio"
-    )
-  }
+  const { start, end } = parseDateRange(input.startDate, input.endDate)
 
   const dailySalary = round2(input.monthlySalary / 30)
   const seniorityDays = daysBetween(start, end)

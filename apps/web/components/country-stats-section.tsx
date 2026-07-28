@@ -4,7 +4,7 @@ import {
 } from "@tabler/icons-react"
 import type { Locale } from "@/lib/i18n"
 import { getCountryStats, emptyStats } from "@/lib/stats/repository"
-import type { CountryCode } from "@justo/core"
+import type { CountryCode } from "@stephanbarker/justo-core"
 import { StatsClientSection } from "@/components/stats/stats-client-section"
 import { BackgroundRippleEffect } from "@/components/ui/background-ripple-effect"
 

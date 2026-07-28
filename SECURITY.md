@@ -33,7 +33,7 @@ You should receive a response within 48 hours. If you don't, please follow up.
 
 This security policy covers:
 
-- The `@justo/core`, `@justo/tools`, `@justo/pdf` packages
+- The `@stephanbarker/justo-core`, `@stephanbarker/justo-tools`, `@stephanbarker/justo-pdf` packages
 - The `apps/web` application
 - The API endpoints under `/api/`
 - Authentication, authorization, and rate limiting

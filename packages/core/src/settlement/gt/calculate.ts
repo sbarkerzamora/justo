@@ -1,4 +1,11 @@
-import { clamp, round2, daysBetween, startOfYear, formatTenure } from "../shared"
+import {
+  clamp,
+  round2,
+  daysBetween,
+  startOfYear,
+  formatTenure,
+  parseDateRange,
+} from "../shared"
 import { SettlementInput, SettlementLine, SettlementResult } from "../types"
 import { getGuatemalaLegalRates } from "./legal-params"
 
@@ -6,18 +13,9 @@ const CURRENCY = "GTQ" as const
 const LEGAL_CORPUS_VERSION = "gt-v0.2.0"
 
 export const calculateGuatemalaSettlement = (
-  input: SettlementInput,
+  input: SettlementInput
 ): SettlementResult => {
-  const start = new Date(input.startDate)
-  const end = new Date(input.endDate)
-
-  if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) {
-    throw new Error("Fechas invalidas")
-  }
-
-  if (end < start) {
-    throw new Error("La fecha de salida no puede ser menor que la fecha de inicio")
-  }
+  const { start, end } = parseDateRange(input.startDate, input.endDate)
 
   const tenureDays = daysBetween(start, end)
   const dailySalary = input.monthlySalary / 30
@@ -29,7 +27,8 @@ export const calculateGuatemalaSettlement = (
   const indemnizacion = round2(dailySalary * indemnizacionDays)
 
   // Aguinaldo (Decreto 76-78): proporcional del ano en curso
-  const aguinaldoAccrualStart = start > startOfYear(end) ? start : startOfYear(end)
+  const aguinaldoAccrualStart =
+    start > startOfYear(end) ? start : startOfYear(end)
   const aguinaldoDays = daysBetween(aguinaldoAccrualStart, end)
   const aguinaldo = round2((input.monthlySalary * aguinaldoDays) / 365)
 
@@ -50,7 +49,8 @@ export const calculateGuatemalaSettlement = (
       label: "Indemnizacion",
       amount: indemnizacion,
       formula: `(${round2(dailySalary)} x ${indemnizacionDays} dias)`,
-      legalReference: "Codigo de Trabajo Arts. 78-82 (30 dias por ano, max 8 meses)",
+      legalReference:
+        "Codigo de Trabajo Arts. 78-82 (30 dias por ano, max 8 meses)",
     },
     {
       label: "Aguinaldo proporcional",
@@ -74,11 +74,14 @@ export const calculateGuatemalaSettlement = (
       label: "Salario proporcional",
       amount: proportionalSalary,
       formula: `(${round2(dailySalary)} x ${proportionalSalaryDays} dias)`,
-      legalReference: "Codigo de Trabajo Arts. 68-76 (salario del mes en curso)",
+      legalReference:
+        "Codigo de Trabajo Arts. 68-76 (salario del mes en curso)",
     },
   ]
 
-  const grossIncome = round2(incomes.reduce((sum, line) => sum + line.amount, 0))
+  const grossIncome = round2(
+    incomes.reduce((sum, line) => sum + line.amount, 0)
+  )
 
   const { igssRate, isrRate } = getGuatemalaLegalRates()
 
@@ -105,7 +108,9 @@ export const calculateGuatemalaSettlement = (
     },
   ]
 
-  const totalDeductions = round2(deductions.reduce((sum, line) => sum + line.amount, 0))
+  const totalDeductions = round2(
+    deductions.reduce((sum, line) => sum + line.amount, 0)
+  )
   const netTotal = round2(grossIncome - totalDeductions)
 
   return {

@@ -137,9 +137,9 @@ Este repo usa un lockfile único en la raíz. Agrega dependencias desde la raíz
 
 ```bash
 pnpm --filter @justo/web add paquete
-pnpm --filter @justo/core add paquete
-pnpm --filter @justo/pdf add paquete
-pnpm --filter @justo/tools add paquete
+pnpm --filter @stephanbarker/justo-core add paquete
+pnpm --filter @stephanbarker/justo-pdf add paquete
+pnpm --filter @stephanbarker/justo-tools add paquete
 pnpm --filter @justo/web add -D paquete-dev
 pnpm add -w -D herramienta-del-workspace
 ```
@@ -209,15 +209,15 @@ apps/web/
 └── package.json                    # Paquete @justo/web
 packages/core/
 ├── src/settlement/                 # Motores determinísticos por país
-└── package.json                    # Paquete @justo/core
+└── package.json                    # Paquete @stephanbarker/justo-core
 packages/tools/
 ├── src/registry.ts                 # Registry de herramientas laborales OSS
 ├── src/settlement.ts               # Herramienta de liquidación laboral
 ├── src/types.ts                    # Contrato común de herramientas
-└── package.json                    # Paquete @justo/tools
+└── package.json                    # Paquete @stephanbarker/justo-tools
 packages/pdf/
 ├── src/settlement-pdf.ts           # PDF básico de liquidación
-└── package.json                    # Paquete @justo/pdf
+└── package.json                    # Paquete @stephanbarker/justo-pdf
 content/
 ├── legal/{ni,gt,sv,hn,cr,pa,mx,co,pe,ar,cl}/  # Corpus legal por país
 └── docs/                           # Documentación MDX
@@ -227,9 +227,9 @@ pnpm-workspace.yaml                 # Monorepo OSS
 ### Responsabilidades
 
 - `packages/core`: autoridad de cálculo. Aquí viven tipos, schemas, helpers y fórmulas por jurisdicción.
-- `packages/tools`: registry de herramientas laborales abiertas. Consume `@justo/core` para cálculos.
-- `packages/pdf`: generación de PDFs básicos open source. Consume tipos desde `@justo/core`.
-- `apps/web`: experiencia pública Next.js. Consume `@justo/core`, `@justo/tools` y `@justo/pdf`; no debe duplicar fórmulas legales.
+- `packages/tools`: registry de herramientas laborales abiertas. Consume `@stephanbarker/justo-core` para cálculos.
+- `packages/pdf`: generación de PDFs básicos open source. Consume tipos desde `@stephanbarker/justo-core`.
+- `apps/web`: experiencia pública Next.js. Consume `@stephanbarker/justo-core`, `@stephanbarker/justo-tools` y `@stephanbarker/justo-pdf`; no debe duplicar fórmulas legales.
 - `content/legal`: fuente de verdad del MVP para referencias legales y corpus consultado por la IA.
 
 ---
@@ -387,7 +387,7 @@ Agregar reglas de ISR/IR al corpus legal y al motor de cálculo para AR, CL, CO,
 Completar reglas de salario proporcional para CR, HN, MX, PA, SV. Mismo formato: corpus + fórmulas + tests.
 
 **3. Preaviso — nueva herramienta standalone**  
-Extraer y generalizar el preaviso como herramienta independiente: corpus legal por país, cálculo determinístico en `@justo/core`, UI component, PDF, tool detail page con SEO, y registro en `@justo/tools`.
+Extraer y generalizar el preaviso como herramienta independiente: corpus legal por país, cálculo determinístico en `@stephanbarker/justo-core`, UI component, PDF, tool detail page con SEO, y registro en `@stephanbarker/justo-tools`.
 
 **4. Re-ingesta del corpus**  
 Ejecutar `pnpm ingest:reset` después de cada cambio en el corpus legal para mantener el RAG sincronizado.

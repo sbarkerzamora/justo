@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test"
-import { calculateNicaraguaBonus } from "@justo/core"
+import { calculateNicaraguaBonus } from "@stephanbarker/justo-core"
 import { buildBonusPdf } from "./bonus-pdf"
 
 describe("buildBonusPdf", () => {

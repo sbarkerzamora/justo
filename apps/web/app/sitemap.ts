@@ -4,7 +4,7 @@ import { locales } from "@/lib/i18n"
 import { getLegalSitemapEntries } from "@/lib/legal-pages"
 import { getSiteUrl } from "@/lib/site-url"
 import { source } from "@/lib/source"
-import { getAvailableTools } from "@justo/tools"
+import { getAvailableTools } from "@stephanbarker/justo-tools"
 
 const SITE_URL = getSiteUrl()
 const LAST_MODIFIED = new Date().toISOString().replace(/\.\d+Z$/, "+00:00")

@@ -1,5 +1,5 @@
 import { PDFDocument } from "pdf-lib"
-import type { SalaryNetInput, SalaryNetResult } from "@justo/core"
+import type { SalaryNetInput, SalaryNetResult } from "@stephanbarker/justo-core"
 import {
   loadFonts, drawText, drawSectionTitle, drawHeader,
   drawSignatureBoxes, drawFooter, drawBreakdownItem,

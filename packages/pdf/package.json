@@ -1,15 +1,67 @@
 {
-  "name": "@justo/pdf",
-  "version": "0.0.1",
+  "name": "@stephanbarker/justo-pdf",
+  "version": "0.1.0",
+  "description": "PDF report generators for Justo labor calculation results.",
   "type": "module",
-  "private": true,
+  "license": "MIT",
+  "author": "Justo Contributors",
+  "homepage": "https://github.com/sbarkerzamora/justo#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sbarkerzamora/justo.git",
+    "directory": "packages/pdf"
+  },
+  "bugs": {
+    "url": "https://github.com/sbarkerzamora/justo/issues"
+  },
+  "keywords": [
+    "labor",
+    "payroll",
+    "pdf",
+    "latin-america",
+    "typescript"
+  ],
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
   "exports": {
-    ".": "./src/index.ts",
-    "./settlement": "./src/settlement-pdf.ts",
-    "./vacations": "./src/vacations-pdf.ts"
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    },
+    "./settlement": {
+      "types": "./dist/settlement-pdf.d.ts",
+      "import": "./dist/settlement-pdf.js",
+      "default": "./dist/settlement-pdf.js"
+    },
+    "./vacations": {
+      "types": "./dist/vacations-pdf.d.ts",
+      "import": "./dist/vacations-pdf.js",
+      "default": "./dist/vacations-pdf.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsup src/index.ts src/settlement-pdf.ts src/vacations-pdf.ts --format esm --dts --sourcemap --clean --out-dir dist",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "clean": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\"",
+    "prepack": "pnpm build"
   },
   "dependencies": {
-    "@justo/core": "workspace:*",
+    "@stephanbarker/justo-core": "workspace:^",
     "pdf-lib": "^1.17.1"
   }
 }

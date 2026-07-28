@@ -1,4 +1,10 @@
-import { clamp, round2, daysBetween, formatTenure } from "../shared"
+import {
+  clamp,
+  round2,
+  daysBetween,
+  formatTenure,
+  parseDateRange,
+} from "../shared"
 import { SettlementInput, SettlementLine, SettlementResult } from "../types"
 import { getArgentinaLegalRates } from "./legal-params"
 
@@ -13,18 +19,9 @@ const vacationDaysByYear = (years: number): number => {
 }
 
 export const calculateArgentinaSettlement = (
-  input: SettlementInput,
+  input: SettlementInput
 ): SettlementResult => {
-  const start = new Date(input.startDate)
-  const end = new Date(input.endDate)
-
-  if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) {
-    throw new Error("Fechas invalidas")
-  }
-
-  if (end < start) {
-    throw new Error("La fecha de salida no puede ser menor que la fecha de inicio")
-  }
+  const { start, end } = parseDateRange(input.startDate, input.endDate)
 
   const tenureDays = daysBetween(start, end)
   const dailySalary = input.monthlySalary / 30
@@ -39,17 +36,20 @@ export const calculateArgentinaSettlement = (
 
   // SAC/Aguinaldo: Ley 23.041 - 50% mejor salario del semestre
   const semesterMonths = end.getUTCMonth() < 6 ? "first" : "second"
-  const semesterStart = semesterMonths === "first"
-    ? new Date(Date.UTC(end.getUTCFullYear(), 0, 1))
-    : new Date(Date.UTC(end.getUTCFullYear(), 6, 1))
+  const semesterStart =
+    semesterMonths === "first"
+      ? new Date(Date.UTC(end.getUTCFullYear(), 0, 1))
+      : new Date(Date.UTC(end.getUTCFullYear(), 6, 1))
   const sacDays = daysBetween(semesterStart, end)
   const sacSemesterDays = semesterMonths === "first" ? 181 : 184
-  const sac = round2((input.monthlySalary * 0.5) * (sacDays / sacSemesterDays))
+  const sac = round2(input.monthlySalary * 0.5 * (sacDays / sacSemesterDays))
 
   // Vacaciones: Arts. 150-155 - escala 14-35d, pago ÷25
   const vDays = vacationDaysByYear(tenureYears)
   const vacationDailyRate = input.monthlySalary / 25
-  const vacationPay = round2(vacationDailyRate * Math.min(input.unusedVacationDays, vDays))
+  const vacationPay = round2(
+    vacationDailyRate * Math.min(input.unusedVacationDays, vDays)
+  )
 
   // Salario proporcional
   const proportionalSalaryDays = clamp(end.getUTCDate(), 1, 30)
@@ -88,10 +88,13 @@ export const calculateArgentinaSettlement = (
     },
   ]
 
-  const grossIncome = round2(incomes.reduce((sum, line) => sum + line.amount, 0))
+  const grossIncome = round2(
+    incomes.reduce((sum, line) => sum + line.amount, 0)
+  )
 
   // Deducciones: Jubilacion 11% + PAMI 3% + Obra Social 3% + IR 5%
-  const { jubilacionRate, pamiRate, obraSocialRate, irFlatRate } = getArgentinaLegalRates()
+  const { jubilacionRate, pamiRate, obraSocialRate, irFlatRate } =
+    getArgentinaLegalRates()
   const deductionBase = round2(proportionalSalary + vacationPay)
   const jubilacion = round2(deductionBase * jubilacionRate)
   const pami = round2(deductionBase * pamiRate)
@@ -126,7 +129,9 @@ export const calculateArgentinaSettlement = (
     },
   ]
 
-  const totalDeductions = round2(deductions.reduce((sum, line) => sum + line.amount, 0))
+  const totalDeductions = round2(
+    deductions.reduce((sum, line) => sum + line.amount, 0)
+  )
   const netTotal = round2(grossIncome - totalDeductions)
 
   return {

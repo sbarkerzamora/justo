@@ -1,5 +1,5 @@
 import { PDFDocument, type PDFPage } from "pdf-lib"
-import type { ContractInput, ContractResult } from "@justo/core"
+import type { ContractInput, ContractResult } from "@stephanbarker/justo-core"
 import {
   loadFonts, drawText, drawLine, drawBox, drawHeader,
   drawSectionTitle, drawWrappedText, drawSignatureBoxes, COLORS,

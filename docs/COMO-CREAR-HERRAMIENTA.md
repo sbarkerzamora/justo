@@ -6,10 +6,10 @@ Este documento describe paso a paso como agregar una nueva herramienta de calcul
 
 Una herramienta en Justo consta de cuatro capas:
 
-1. **Core (`@justo/core`)** — Logica de calculo determinista, esquemas Zod y tipos
-2. **Tools (`@justo/tools`)** — Wrapper con metadatos y mapa de calculadoras por pais
+1. **Core (`@stephanbarker/justo-core`)** — Logica de calculo determinista, esquemas Zod y tipos
+2. **Tools (`@stephanbarker/justo-tools`)** — Wrapper con metadatos y mapa de calculadoras por pais
 3. **Web (`apps/web`)** — Wizard interactivo, API routes, generacion de PDF y herramienta AI
-4. **PDF (`@justo/pdf`)** — Generador de PDF con formato por pais
+4. **PDF (`@stephanbarker/justo-pdf`)** — Generador de PDF con formato por pais
 
 ---
 
@@ -162,7 +162,7 @@ import {
   type CountryCode,
   type MyToolInput,
   type MyToolResult,
-} from "@justo/core"
+} from "@stephanbarker/justo-core"
 import type { CalculationTool } from "./types"
 
 const myToolCalculators: Record<
@@ -239,10 +239,10 @@ Si la herramienta aun no esta implementada para todos los paises, usar `comingSo
 "use client"
 
 import { useReducer, useState } from "react"
-import { myTool } from "@justo/tools"
+import { myTool } from "@stephanbarker/justo-tools"
 import type { Locale } from "@/lib/i18n"
 import { homeCopy } from "@/lib/home-copy"
-import type { MyToolInput } from "@justo/core"
+import type { MyToolInput } from "@stephanbarker/justo-core"
 
 export type MyToolStep = "welcome" | "input" | "confirm" | "done"
 
@@ -323,7 +323,7 @@ Registrar una tool AI para que el LLM pueda invocarla directamente desde el chat
 ```ts
 import { tool } from "ai"
 import { z } from "zod"
-import { calculateMyToolWrapper, myTool } from "@justo/tools"
+import { calculateMyToolWrapper, myTool } from "@stephanbarker/justo-tools"
 
 // dentro del array tools de createToolLoopAgent:
 quickMyToolEstimate: tool({
@@ -360,7 +360,7 @@ quickMyToolEstimate: tool({
 
 ```ts
 import { PDFDocument } from "pdf-lib"
-import type { MyToolInput, MyToolResult } from "@justo/core"
+import type { MyToolInput, MyToolResult } from "@stephanbarker/justo-core"
 import {
   loadFonts, drawText, drawLine, drawBox,
   drawSectionTitle, drawKeyValue, drawSignatureBoxes, drawFooter,
@@ -413,7 +413,7 @@ Crear `apps/web/app/api/<herramienta>/calculate/route.ts`:
 
 ```ts
 import { NextResponse } from "next/server"
-import { calculateMyToolWrapper, myTool } from "@justo/tools"
+import { calculateMyToolWrapper, myTool } from "@stephanbarker/justo-tools"
 import { checkRateLimit } from "@/lib/rate-limit"
 import { getClientIp } from "@/lib/request-utils"
 
@@ -444,8 +444,8 @@ Crear `apps/web/app/api/<herramienta>/pdf/route.ts`:
 
 ```ts
 import { NextResponse } from "next/server"
-import { buildMyToolPdf } from "@justo/pdf"
-import { calculateMyToolWrapper, myTool } from "@justo/tools"
+import { buildMyToolPdf } from "@stephanbarker/justo-pdf"
+import { calculateMyToolWrapper, myTool } from "@stephanbarker/justo-tools"
 import { checkRateLimit } from "@/lib/rate-limit"
 import { getClientIp } from "@/lib/request-utils"
 

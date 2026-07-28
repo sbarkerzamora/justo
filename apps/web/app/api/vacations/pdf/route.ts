@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server"
-import { buildVacationsPdf } from "@justo/pdf"
-import { calculateVacations, vacationsTool } from "@justo/tools"
+import { buildVacationsPdf } from "@stephanbarker/justo-pdf"
+import { calculateVacations, vacationsTool } from "@stephanbarker/justo-tools"
 
 import { checkRateLimit } from "@/lib/rate-limit"
 import { getClientIp } from "@/lib/request-utils"

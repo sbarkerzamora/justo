@@ -1,5 +1,6 @@
 import { daysBetween, round2 } from "../settlement"
 import type { CurrencyCode } from "../settlement"
+import { parseDateRange } from "../shared/dates"
 import type { VacationInput, VacationResult } from "./types"
 
 export interface VacationParams {
@@ -13,26 +14,21 @@ export interface VacationParams {
 
 export function buildVacation(
   input: VacationInput,
-  params: VacationParams,
+  params: VacationParams
 ): VacationResult {
-  const start = new Date(input.startDate)
-  const end = new Date(input.endDate)
-
-  if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) {
-    throw new Error("Fechas invalidas")
-  }
-
-  if (end < start) {
-    throw new Error("La fecha de corte no puede ser menor que la fecha de inicio")
-  }
+  const { start, end } = parseDateRange(input.startDate, input.endDate)
 
   const workedDays = daysBetween(start, end)
   const seniority = input.seniorityYears ?? workedDays / 365
   const daysPerYear = params.getDaysPerYear(seniority)
   const dailySalary = round2(input.monthlySalary / params.dailyDivisor)
   const accruedVacationDays = round2((workedDays * daysPerYear) / 365)
-  const pendingVacationDays = round2(Math.max(0, accruedVacationDays - input.usedVacationDays))
-  const amount = round2(dailySalary * pendingVacationDays * (1 + params.premium))
+  const pendingVacationDays = round2(
+    Math.max(0, accruedVacationDays - input.usedVacationDays)
+  )
+  const amount = round2(
+    dailySalary * pendingVacationDays * (1 + params.premium)
+  )
 
   return {
     currency: params.currency,

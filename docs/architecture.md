@@ -17,7 +17,7 @@ docs            Repository-level engineering documentation
 
 ### `packages/core`
 
-`@justo/core` is the calculation authority.
+`@stephanbarker/justo-core` is the calculation authority.
 
 It owns:
 
@@ -37,20 +37,20 @@ Rules:
 
 ### `packages/tools`
 
-`@justo/tools` is the open source tool layer.
+`@stephanbarker/justo-tools` is the open source tool layer.
 
 It owns:
 
 - Tool metadata.
 - Tool availability: `available` or `coming_soon`.
 - Tool registry helpers.
-- Calculation tool wrappers around `@justo/core`.
+- Calculation tool wrappers around `@stephanbarker/justo-core`.
 
 Rules:
 
 - General labor tools belong here and should remain open source.
 - Roadmap tools can be listed as `coming_soon` without implementation.
-- Do not duplicate formulas from `@justo/core`.
+- Do not duplicate formulas from `@stephanbarker/justo-core`.
 - Keep the registry simple until there is a real plugin need.
 
 ### `apps/web`
@@ -68,14 +68,14 @@ It owns:
 
 Rules:
 
-- Consume `@justo/core`, `@justo/tools` and `@justo/pdf` instead of duplicating legal logic.
+- Consume `@stephanbarker/justo-core`, `@stephanbarker/justo-tools` and `@stephanbarker/justo-pdf` instead of duplicating legal logic.
 - Keep API keys on the server only.
 - Avoid logging personal identifiable information in production.
 - Confirm captured inputs before calculating.
 
 ### `packages/pdf`
 
-`@justo/pdf` owns basic open source PDF generation.
+`@stephanbarker/justo-pdf` owns basic open source PDF generation.
 
 It owns:
 
@@ -86,7 +86,7 @@ It owns:
 
 Rules:
 
-- Consume types from `@justo/core`.
+- Consume types from `@stephanbarker/justo-core`.
 - Do not perform legal calculations here.
 - Do not add Pro branding or private workflow logic here.
 - Keep output suitable for the public/self-hosted app.
@@ -100,7 +100,7 @@ Rules:
 - Keep files organized by country.
 - Cite official sources where possible.
 - Do not invent articles, rates or exceptions.
-- If corpus changes affect calculations, update `@justo/core` and tests.
+- If corpus changes affect calculations, update `@stephanbarker/justo-core` and tests.
 
 ## Open Source vs Future Pro
 

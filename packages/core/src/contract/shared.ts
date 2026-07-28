@@ -1,4 +1,5 @@
 import { round2 } from "../settlement"
+import { parseDateRange } from "../shared/dates"
 import type { CountryCode, CurrencyCode } from "../settlement"
 import type {
   ContractInput,
@@ -44,8 +45,18 @@ const displayDate = (iso: string): string => {
   const m = iso.match(/^(\d{4})-(\d{2})-(\d{2})$/)
   if (!m) return iso
   const months = [
-    "enero", "febrero", "marzo", "abril", "mayo", "junio",
-    "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre",
+    "enero",
+    "febrero",
+    "marzo",
+    "abril",
+    "mayo",
+    "junio",
+    "julio",
+    "agosto",
+    "septiembre",
+    "octubre",
+    "noviembre",
+    "diciembre",
   ]
   return `${Number(m[3])} de ${months[Number(m[2]) - 1]} de ${m[1]}`
 }
@@ -69,10 +80,11 @@ export interface ContractExtraSection {
 
 export function buildContract(
   input: ContractInput,
-  params: ContractParams,
+  params: ContractParams
 ): ContractResult {
+  parseDateRange(input.startDate, input.endDate ?? input.startDate)
   const celebrationDateFormatted = displayDate(
-    new Date().toISOString().slice(0, 10),
+    new Date().toISOString().slice(0, 10)
   )
   const startFormatted = displayDate(input.startDate)
   const endFormatted = input.endDate ? displayDate(input.endDate) : undefined
@@ -119,7 +131,7 @@ export function buildContract(
         startFormatted,
         endFormatted,
         input.trialPeriodDays ?? null,
-        params,
+        params
       ),
     },
     {
@@ -208,41 +220,41 @@ function buildDurationContent(
   startFormatted: string,
   endFormatted: string | undefined,
   trialDays: number | null,
-  params: ContractParams,
+  params: ContractParams
 ): string {
   const base: string[] = []
 
   if (contractType === "indeterminado") {
     base.push(
-      `El presente contrato se celebra por **tiempo indeterminado**, dando inicio el día ${startFormatted}.`,
+      `El presente contrato se celebra por **tiempo indeterminado**, dando inicio el día ${startFormatted}.`
     )
     if (trialDays && trialDays > 0) {
       base.push(
         ``,
-        `Se pacta un período de prueba de ${trialDays} días, durante el cual cualquiera de las partes podrá dar por terminado el contrato sin responsabilidad. Dicho período no excede el máximo legal establecido en ${params.lawName}.`,
+        `Se pacta un período de prueba de ${trialDays} días, durante el cual cualquiera de las partes podrá dar por terminado el contrato sin responsabilidad. Dicho período no excede el máximo legal establecido en ${params.lawName}.`
       )
     }
   } else if (contractType === "plazo_fijo") {
     base.push(
-      `El presente contrato se celebra por **plazo fijo**, dando inicio el ${startFormatted} y finalizando el ${endFormatted ?? "la fecha que se acuerde posteriormente"}.`,
+      `El presente contrato se celebra por **plazo fijo**, dando inicio el ${startFormatted} y finalizando el ${endFormatted ?? "la fecha que se acuerde posteriormente"}.`
     )
   } else if (contractType === "temporada") {
     base.push(
-      `El presente contrato se celebra por **temporada**, dando inicio el ${startFormatted} y finalizando al concluir la temporada o actividad pactada${endFormatted ? `, estimada para el ${endFormatted}` : ""}.`,
+      `El presente contrato se celebra por **temporada**, dando inicio el ${startFormatted} y finalizando al concluir la temporada o actividad pactada${endFormatted ? `, estimada para el ${endFormatted}` : ""}.`
     )
   } else if (contractType === "periodo_prueba") {
     base.push(
-      `El presente contrato se celebra por **período de prueba**, dando inicio el ${startFormatted}${trialDays && trialDays > 0 ? ` y con una duración pactada de ${trialDays} días` : ""}. Finalizado dicho período, las partes confirmarán por escrito la continuidad de la relación laboral conforme a ${params.lawName}.`,
+      `El presente contrato se celebra por **período de prueba**, dando inicio el ${startFormatted}${trialDays && trialDays > 0 ? ` y con una duración pactada de ${trialDays} días` : ""}. Finalizado dicho período, las partes confirmarán por escrito la continuidad de la relación laboral conforme a ${params.lawName}.`
     )
   } else {
     base.push(
-      `El presente contrato se celebra para la realización de **obra o servicio determinado**, dando inicio el ${startFormatted} y finalizando al concluir la obra o servicio contratado.`,
+      `El presente contrato se celebra para la realización de **obra o servicio determinado**, dando inicio el ${startFormatted} y finalizando al concluir la obra o servicio contratado.`
     )
   }
 
   base.push(
     ``,
-    `El contrato podrá prorrogarse por acuerdo mutuo de las partes, debiendo constar por escrito dicha prórroga.`,
+    `El contrato podrá prorrogarse por acuerdo mutuo de las partes, debiendo constar por escrito dicha prórroga.`
   )
 
   return base.join("\n")

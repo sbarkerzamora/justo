@@ -14,7 +14,7 @@ import {
   type CountryCode,
   type SalaryNetInput,
   type SalaryNetResult,
-} from "@justo/core"
+} from "@stephanbarker/justo-core"
 import type { CalculationTool } from "./types"
 
 const salaryNetCalculators: Record<
@@ -109,9 +109,9 @@ const salaryNetCountryOverrides: Partial<Record<CountryCode, CountryOverride>> =
   },
 }
 
-export const salaryNetTool: CalculationTool<SalaryNetInput, SalaryNetResult> = {
-  id: "salary-net",
-  slug: "salario-neto",
+export const salaryNetTool = {
+  id: "salary-net" as const,
+  slug: "salario-neto" as const,
   name: "Salario neto",
   shortDescription: "Estima salario neto después de deducciones laborales.",
   longDescription:
@@ -154,7 +154,7 @@ export const salaryNetTool: CalculationTool<SalaryNetInput, SalaryNetResult> = {
     CountryCode,
     { longDescription: string; legalReferences: readonly string[]; corpusVersion: string }
   >,
-}
+} satisfies CalculationTool<SalaryNetInput, SalaryNetResult>
 
 export function calculateSalaryNet(input: SalaryNetInput): SalaryNetResult {
   const calculator = salaryNetCalculators[input.countryCode]

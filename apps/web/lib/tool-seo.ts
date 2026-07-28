@@ -1,5 +1,5 @@
-import type { CountryCode } from "@justo/core"
-import type { JustoTool } from "@justo/tools"
+import type { CountryCode } from "@stephanbarker/justo-core"
+import type { JustoTool } from "@stephanbarker/justo-tools"
 import type { Metadata } from "next"
 import type { AppMode } from "@/components/chat/types"
 import { countryList } from "@/lib/countries"

@@ -1,5 +1,5 @@
 import { PDFDocument } from "pdf-lib"
-import type { PreavisoInput, PreavisoResult } from "@justo/core"
+import type { PreavisoInput, PreavisoResult } from "@stephanbarker/justo-core"
 import {
   loadFonts, drawText, drawSectionTitle, drawHeader,
   drawSignatureBoxes, drawFooter, drawBreakdownItem,

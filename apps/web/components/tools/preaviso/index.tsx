@@ -15,8 +15,8 @@ import {
   IconDownload,
   IconReceipt,
 } from "@tabler/icons-react"
-import { calculatePreaviso } from "@justo/tools"
-import type { CountryCode } from "@justo/core"
+import { calculatePreaviso } from "@stephanbarker/justo-tools"
+import type { CountryCode } from "@stephanbarker/justo-core"
 import type { PreavisoFormData } from "@/components/tools/tool-types"
 import type { Locale } from "@/lib/i18n"
 import { homeCopy } from "@/lib/home-copy"

@@ -15,7 +15,7 @@ import {
   type CountryCode,
   type SettlementInput,
   type SettlementResult,
-} from "@justo/core"
+} from "@stephanbarker/justo-core"
 import type { CalculationTool } from "./types"
 
 const settlementCalculators: Record<
@@ -105,12 +105,9 @@ const settlementCountryOverrides: Partial<Record<CountryCode, SOverride>> = {
   },
 }
 
-export const settlementTool: CalculationTool<
-  SettlementInput,
-  SettlementResult
-> = {
-  id: "settlement",
-  slug: "liquidacion-laboral",
+export const settlementTool = {
+  id: "settlement" as const,
+  slug: "liquidacion-laboral" as const,
   name: "Liquidación laboral",
   shortDescription:
     "Calcula liquidación, prestaciones, deducciones y total neto según país.",
@@ -155,7 +152,7 @@ export const settlementTool: CalculationTool<
     CountryCode,
     { longDescription: string; legalReferences: readonly string[] }
   >,
-}
+} satisfies CalculationTool<SettlementInput, SettlementResult>
 
 export function calculateSettlement(input: SettlementInput): SettlementResult {
   const calculator = settlementCalculators[input.countryCode]

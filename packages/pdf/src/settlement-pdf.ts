@@ -1,5 +1,5 @@
 import { PDFDocument } from "pdf-lib"
-import type { SettlementInput, SettlementResult } from "@justo/core"
+import type { SettlementInput, SettlementResult } from "@stephanbarker/justo-core"
 import {
   loadFonts, drawSectionTitle, drawHeader, drawSignatureBoxes,
   drawFooter, drawBreakdownItem, drawPageBreakIfNeeded,

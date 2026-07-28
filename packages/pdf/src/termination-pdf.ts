@@ -1,5 +1,5 @@
 import { PDFDocument } from "pdf-lib"
-import type { TerminationInput, TerminationResult } from "@justo/core"
+import type { TerminationInput, TerminationResult } from "@stephanbarker/justo-core"
 import {
   loadFonts, drawSectionTitle, drawHeader, drawSignatureBoxes,
   drawFooter, drawBreakdownItem, drawPageBreakIfNeeded,

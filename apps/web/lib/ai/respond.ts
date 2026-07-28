@@ -1,15 +1,15 @@
 import { stepCountIs, streamText, tool, zodSchema, type ModelMessage } from "ai"
-import { calculateSalaryNet } from "@justo/tools"
-import { calculateSettlement } from "@justo/tools"
-import { calculatePreaviso } from "@justo/tools"
-import { calculateVacations } from "@justo/tools"
-import { calculateBonus, calculateTermination } from "@justo/tools"
+import { calculateSalaryNet } from "@stephanbarker/justo-tools"
+import { calculateSettlement } from "@stephanbarker/justo-tools"
+import { calculatePreaviso } from "@stephanbarker/justo-tools"
+import { calculateVacations } from "@stephanbarker/justo-tools"
+import { calculateBonus, calculateTermination } from "@stephanbarker/justo-tools"
 import { z } from "zod"
 
 import { getChatModelConfig } from "@/lib/ai/chat-provider"
 import { retrieveLegalContext, buildRagSystemPrompt } from "@/lib/ai/legal-rag"
 import { countryMeta, SUPPORTED_COUNTRIES } from "@/lib/ai/countries-meta"
-import type { CountryCode, SettlementInput } from "@justo/core"
+import type { CountryCode, SettlementInput } from "@stephanbarker/justo-core"
 
 export { SUPPORTED_COUNTRIES, countryMeta }
 

@@ -1,4 +1,11 @@
-import { clamp, round2, daysBetween, startOfYear, formatTenure } from "../shared"
+import {
+  clamp,
+  round2,
+  daysBetween,
+  startOfYear,
+  formatTenure,
+  parseDateRange,
+} from "../shared"
 import { SettlementInput, SettlementLine, SettlementResult } from "../types"
 import { getPeruLegalRates } from "./legal-params"
 
@@ -6,18 +13,9 @@ const CURRENCY = "PEN" as const
 const LEGAL_CORPUS_VERSION = "pe-v0.3.0"
 
 export const calculatePeruSettlement = (
-  input: SettlementInput,
+  input: SettlementInput
 ): SettlementResult => {
-  const start = new Date(input.startDate)
-  const end = new Date(input.endDate)
-
-  if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) {
-    throw new Error("Fechas invalidas")
-  }
-
-  if (end < start) {
-    throw new Error("La fecha de salida no puede ser menor que la fecha de inicio")
-  }
+  const { start, end } = parseDateRange(input.startDate, input.endDate)
 
   const tenureDays = daysBetween(start, end)
   const dailySalary = input.monthlySalary / 30
@@ -78,10 +76,18 @@ export const calculatePeruSettlement = (
     },
   ]
 
-  const grossIncome = round2(incomes.reduce((sum, line) => sum + line.amount, 0))
+  const grossIncome = round2(
+    incomes.reduce((sum, line) => sum + line.amount, 0)
+  )
 
   // Deducciones ONP / AFP
-  const { onpRate, afpMandatoryRate, afpInsuranceRate, afpInsuranceMaxBase, irFlatRate } = getPeruLegalRates()
+  const {
+    onpRate,
+    afpMandatoryRate,
+    afpInsuranceRate,
+    afpInsuranceMaxBase,
+    irFlatRate,
+  } = getPeruLegalRates()
   const isAfp = input.pensionSystem === "afp"
   const pensionLabel = isAfp ? "AFP" : "ONP"
   const pensionRef = isAfp
@@ -89,7 +95,10 @@ export const calculatePeruSettlement = (
     : "D.L. 19990 (Sistema Nacional de Pensiones ONP 13%)"
   const deductionBase = round2(proportionalSalary + vacationPay)
   const pensionDeduction = isAfp
-    ? round2(deductionBase * afpMandatoryRate + Math.min(deductionBase, afpInsuranceMaxBase) * afpInsuranceRate)
+    ? round2(
+        deductionBase * afpMandatoryRate +
+          Math.min(deductionBase, afpInsuranceMaxBase) * afpInsuranceRate
+      )
     : round2(deductionBase * onpRate)
   const ir = round2(Math.max(0, grossIncome - pensionDeduction) * irFlatRate)
 
@@ -110,7 +119,9 @@ export const calculatePeruSettlement = (
     },
   ]
 
-  const totalDeductions = round2(deductions.reduce((sum, line) => sum + line.amount, 0))
+  const totalDeductions = round2(
+    deductions.reduce((sum, line) => sum + line.amount, 0)
+  )
   const netTotal = round2(grossIncome - totalDeductions)
 
   return {

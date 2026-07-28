@@ -1,4 +1,5 @@
 import { z } from "zod"
+import { calendarDateSchema, isOrderedDateRange } from "../shared/dates"
 
 const countryCodes = [
   "ni",
@@ -14,11 +15,16 @@ const countryCodes = [
   "cl",
 ] as const
 
-export const bonusInputSchema = z.object({
-  countryCode: z.enum(countryCodes),
-  monthlySalary: z.number().positive().finite(),
-  startDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
-  endDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
-})
+export const bonusInputSchema = z
+  .object({
+    countryCode: z.enum(countryCodes),
+    monthlySalary: z.number().positive().finite(),
+    startDate: calendarDateSchema,
+    endDate: calendarDateSchema,
+  })
+  .refine(({ startDate, endDate }) => isOrderedDateRange(startDate, endDate), {
+    message: "La fecha final no puede ser menor que la fecha de inicio",
+    path: ["endDate"],
+  })
 
 export type BonusInputPayload = z.infer<typeof bonusInputSchema>

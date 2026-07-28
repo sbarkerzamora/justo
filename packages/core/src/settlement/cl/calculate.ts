@@ -1,4 +1,10 @@
-import { clamp, round2, daysBetween, formatTenure } from "../shared"
+import {
+  clamp,
+  round2,
+  daysBetween,
+  formatTenure,
+  parseDateRange,
+} from "../shared"
 import { SettlementInput, SettlementLine, SettlementResult } from "../types"
 import { getChileLegalRates } from "./legal-params"
 
@@ -6,18 +12,9 @@ const CURRENCY = "CLP" as const
 const LEGAL_CORPUS_VERSION = "cl-v0.2.0"
 
 export const calculateChileSettlement = (
-  input: SettlementInput,
+  input: SettlementInput
 ): SettlementResult => {
-  const start = new Date(input.startDate)
-  const end = new Date(input.endDate)
-
-  if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) {
-    throw new Error("Fechas invalidas")
-  }
-
-  if (end < start) {
-    throw new Error("La fecha de salida no puede ser menor que la fecha de inicio")
-  }
+  const { start, end } = parseDateRange(input.startDate, input.endDate)
 
   const tenureDays = daysBetween(start, end)
   const dailySalary = input.monthlySalary / 30
@@ -32,7 +29,9 @@ export const calculateChileSettlement = (
   // Vacaciones: Arts. 67-68 - 15d + feriado progresivo (+1d/3a desde 10a)
   const feriadoProgresivo = Math.max(0, Math.floor((tenureYears - 10) / 3))
   const vacacionesEscala = 15 + feriadoProgresivo
-  const vacationPay = round2(dailySalary * Math.min(input.unusedVacationDays, vacacionesEscala))
+  const vacationPay = round2(
+    dailySalary * Math.min(input.unusedVacationDays, vacacionesEscala)
+  )
 
   // Salario proporcional
   const proportionalSalaryDays = clamp(end.getUTCDate(), 1, 30)
@@ -55,7 +54,8 @@ export const calculateChileSettlement = (
       label: "Vacaciones pendientes",
       amount: vacationPay,
       formula: `(${round2(dailySalary)} x ${input.unusedVacationDays} dias)`,
-      legalReference: "Codigo del Trabajo Arts. 67-73 (15d + feriado progresivo)",
+      legalReference:
+        "Codigo del Trabajo Arts. 67-73 (15d + feriado progresivo)",
     },
     {
       label: "Salario proporcional",
@@ -65,7 +65,9 @@ export const calculateChileSettlement = (
     },
   ]
 
-  const grossIncome = round2(incomes.reduce((sum, line) => sum + line.amount, 0))
+  const grossIncome = round2(
+    incomes.reduce((sum, line) => sum + line.amount, 0)
+  )
 
   // Deducciones: AFP 11.5% + Salud 7% + AFC 0.6% + IR 4%
   const { afpRate, saludRate, afcRate, irFlatRate } = getChileLegalRates()
@@ -103,7 +105,9 @@ export const calculateChileSettlement = (
     },
   ]
 
-  const totalDeductions = round2(deductions.reduce((sum, line) => sum + line.amount, 0))
+  const totalDeductions = round2(
+    deductions.reduce((sum, line) => sum + line.amount, 0)
+  )
   const netTotal = round2(grossIncome - totalDeductions)
 
   return {
