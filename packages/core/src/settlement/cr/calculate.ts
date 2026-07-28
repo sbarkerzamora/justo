@@ -1,4 +1,11 @@
-import { clamp, round2, daysBetween, startOfYear, formatTenure } from "../shared"
+import {
+  clamp,
+  round2,
+  daysBetween,
+  startOfYear,
+  formatTenure,
+  parseDateRange,
+} from "../shared"
 import { SettlementInput, SettlementLine, SettlementResult } from "../types"
 import { getCostaRicaLegalRates } from "./legal-params"
 
@@ -6,18 +13,9 @@ const CURRENCY = "CRC" as const
 const LEGAL_CORPUS_VERSION = "cr-v0.2.0"
 
 export const calculateCostaRicaSettlement = (
-  input: SettlementInput,
+  input: SettlementInput
 ): SettlementResult => {
-  const start = new Date(input.startDate)
-  const end = new Date(input.endDate)
-
-  if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) {
-    throw new Error("Fechas invalidas")
-  }
-
-  if (end < start) {
-    throw new Error("La fecha de salida no puede ser menor que la fecha de inicio")
-  }
+  const { start, end } = parseDateRange(input.startDate, input.endDate)
 
   const tenureDays = daysBetween(start, end)
   const dailySalary = input.monthlySalary / 30
@@ -84,7 +82,9 @@ export const calculateCostaRicaSettlement = (
     },
   ]
 
-  const grossIncome = round2(incomes.reduce((sum, line) => sum + line.amount, 0))
+  const grossIncome = round2(
+    incomes.reduce((sum, line) => sum + line.amount, 0)
+  )
 
   // Deducciones CCSS
   const { ccssRate, irFlatRate } = getCostaRicaLegalRates()
@@ -107,7 +107,9 @@ export const calculateCostaRicaSettlement = (
     },
   ]
 
-  const totalDeductions = round2(deductions.reduce((sum, line) => sum + line.amount, 0))
+  const totalDeductions = round2(
+    deductions.reduce((sum, line) => sum + line.amount, 0)
+  )
   const netTotal = round2(grossIncome - totalDeductions)
 
   return {

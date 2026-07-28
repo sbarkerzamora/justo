@@ -4,7 +4,7 @@ import type {
   CountryStats,
   PercentileData,
 } from "@/lib/stats/types"
-import type { CountryCode } from "@justo/core"
+import type { CountryCode } from "@stephanbarker/justo-core"
 
 const RETENTION_DAYS = Number(process.env.STATS_RETENTION_DAYS) || 90
 const TTL_SECONDS = RETENTION_DAYS * 24 * 60 * 60

@@ -1,4 +1,11 @@
-import { clamp, round2, daysBetween, startOfYear, formatTenure } from "../shared"
+import {
+  clamp,
+  round2,
+  daysBetween,
+  startOfYear,
+  formatTenure,
+  parseDateRange,
+} from "../shared"
 import {
   capDailySalaryByMinimumWage,
   getMinimumWageForCalculation,
@@ -10,18 +17,9 @@ const CURRENCY = "USD" as const
 const LEGAL_CORPUS_VERSION = "sv-v0.3.0"
 
 export const calculateElSalvadorSettlement = (
-  input: SettlementInput,
+  input: SettlementInput
 ): SettlementResult => {
-  const start = new Date(input.startDate)
-  const end = new Date(input.endDate)
-
-  if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) {
-    throw new Error("Fechas invalidas")
-  }
-
-  if (end < start) {
-    throw new Error("La fecha de salida no puede ser menor que la fecha de inicio")
-  }
+  const { start, end } = parseDateRange(input.startDate, input.endDate)
 
   const tenureDays = daysBetween(start, end)
   const dailySalary = input.monthlySalary / 30
@@ -30,13 +28,14 @@ export const calculateElSalvadorSettlement = (
   // Indemnizacion (Cesantia): Art. 58 - 30 dias por ano, min 15 dias, tope 4x SM diario
   const { wage: svMinWage, warnings } = getMinimumWageForCalculation(
     "sv",
-    input.endDate,
+    input.endDate
   )
-  if (!svMinWage) throw new Error("No hay salario mínimo SV para la fecha indicada")
+  if (!svMinWage)
+    throw new Error("No hay salario mínimo SV para la fecha indicada")
   const cappedDailySalary = capDailySalaryByMinimumWage(
     dailySalary,
     svMinWage.daily,
-    4,
+    4
   )
   const baseIndemnizacionDays = tenureYears * 30
   const indemnizacionDays = round2(Math.max(baseIndemnizacionDays, 15))
@@ -55,13 +54,17 @@ export const calculateElSalvadorSettlement = (
 
   const accrualStart = start > startOfYear(end) ? start : startOfYear(end)
   const aguinaldoDays = daysBetween(accrualStart, end)
-  const aguinaldo = round2(dailySalary * aguinaldoBaseDays * (aguinaldoDays / 365))
+  const aguinaldo = round2(
+    dailySalary * aguinaldoBaseDays * (aguinaldoDays / 365)
+  )
 
   // Vacaciones: Art. 177 - 15 dias + 30% prima
   // Al terminar relacion, se pagan las no gozadas (Art. 187)
   // Si las vacaciones no se han tomado en el periodo, se paga proporcional
-  const vacationPremium = 0.30
-  const vacationPay = round2(dailySalary * input.unusedVacationDays * (1 + vacationPremium))
+  const vacationPremium = 0.3
+  const vacationPay = round2(
+    dailySalary * input.unusedVacationDays * (1 + vacationPremium)
+  )
 
   // Salario proporcional del mes
   const proportionalSalaryDays = clamp(end.getUTCDate(), 1, 30)
@@ -94,7 +97,9 @@ export const calculateElSalvadorSettlement = (
     },
   ]
 
-  const grossIncome = round2(incomes.reduce((sum, line) => sum + line.amount, 0))
+  const grossIncome = round2(
+    incomes.reduce((sum, line) => sum + line.amount, 0)
+  )
 
   // Deducciones ISSS + AFP
   const { isssRate, afpRate, irFlatRate } = getElSalvadorLegalRates()
@@ -125,7 +130,9 @@ export const calculateElSalvadorSettlement = (
     },
   ]
 
-  const totalDeductions = round2(deductions.reduce((sum, line) => sum + line.amount, 0))
+  const totalDeductions = round2(
+    deductions.reduce((sum, line) => sum + line.amount, 0)
+  )
   const netTotal = round2(grossIncome - totalDeductions)
 
   return {

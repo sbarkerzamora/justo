@@ -18,8 +18,8 @@ import {
   IconDownload,
   IconAlertCircle,
 } from "@tabler/icons-react"
-import { calculateBonus } from "@justo/tools"
-import type { CountryCode } from "@justo/core"
+import { calculateBonus } from "@stephanbarker/justo-tools"
+import type { CountryCode } from "@stephanbarker/justo-core"
 import type { Locale } from "@/lib/i18n"
 import { homeCopy } from "@/lib/home-copy"
 import type { BonusFormData } from "@/components/tools/tool-types"

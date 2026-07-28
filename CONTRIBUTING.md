@@ -49,7 +49,7 @@ pnpm build
 ## Updating PDFs
 
 - Keep basic open source PDF generation in `packages/pdf`.
-- Consume settlement types from `@justo/core` instead of redefining payloads.
+- Consume settlement types from `@stephanbarker/justo-core` instead of redefining payloads.
 - Do not add Pro branding, private templates or enterprise workflow logic to the public PDF package.
 - Add tests that at least verify valid PDF bytes are generated for valid inputs.
 

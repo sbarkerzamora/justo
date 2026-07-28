@@ -1,4 +1,11 @@
-import { clamp, round2, daysBetween, startOfYear, formatTenure } from "../shared"
+import {
+  clamp,
+  round2,
+  daysBetween,
+  startOfYear,
+  formatTenure,
+  parseDateRange,
+} from "../shared"
 import {
   capDailySalaryByMinimumWage,
   getMinimumWageForCalculation,
@@ -18,18 +25,9 @@ const vacationDaysByYear = (years: number): number => {
 }
 
 export const calculateMexicoSettlement = (
-  input: SettlementInput,
+  input: SettlementInput
 ): SettlementResult => {
-  const start = new Date(input.startDate)
-  const end = new Date(input.endDate)
-
-  if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) {
-    throw new Error("Fechas invalidas")
-  }
-
-  if (end < start) {
-    throw new Error("La fecha de salida no puede ser menor que la fecha de inicio")
-  }
+  const { start, end } = parseDateRange(input.startDate, input.endDate)
 
   const tenureDays = daysBetween(start, end)
   const dailySalary = input.monthlySalary / 30
@@ -44,13 +42,14 @@ export const calculateMexicoSettlement = (
   // Prima de antiguedad: Art. 162 - 12 dias/ano, tope 2x salario minimo
   const { wage: mxMinWage, warnings } = getMinimumWageForCalculation(
     "mx",
-    input.endDate,
+    input.endDate
   )
-  if (!mxMinWage) throw new Error("No hay salario mínimo MX para la fecha indicada")
+  if (!mxMinWage)
+    throw new Error("No hay salario mínimo MX para la fecha indicada")
   const cappedDailySalary = capDailySalaryByMinimumWage(
     dailySalary,
     mxMinWage.daily,
-    2,
+    2
   )
   const primaAntiguedad = round2(cappedDailySalary * tenureYears * 12)
 
@@ -61,7 +60,9 @@ export const calculateMexicoSettlement = (
 
   // Vacaciones: Arts. 76-80 - segun escala + prima vacacional 25%
   const vDays = vacationDaysByYear(tenureYears)
-  const vacationPay = round2(dailySalary * Math.min(input.unusedVacationDays, vDays) * 1.25)
+  const vacationPay = round2(
+    dailySalary * Math.min(input.unusedVacationDays, vDays) * 1.25
+  )
 
   // Salario proporcional
   const proportionalSalaryDays = clamp(end.getUTCDate(), 1, 30)
@@ -106,7 +107,9 @@ export const calculateMexicoSettlement = (
     },
   ]
 
-  const grossIncome = round2(incomes.reduce((sum, line) => sum + line.amount, 0))
+  const grossIncome = round2(
+    incomes.reduce((sum, line) => sum + line.amount, 0)
+  )
 
   // Deducciones IMSS
   const { imssRate, irFlatRate } = getMexicoLegalRates()
@@ -129,7 +132,9 @@ export const calculateMexicoSettlement = (
     },
   ]
 
-  const totalDeductions = round2(deductions.reduce((sum, line) => sum + line.amount, 0))
+  const totalDeductions = round2(
+    deductions.reduce((sum, line) => sum + line.amount, 0)
+  )
   const netTotal = round2(grossIncome - totalDeductions)
 
   return {

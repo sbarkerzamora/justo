@@ -14,7 +14,7 @@ import {
   type CountryCode,
   type PreavisoInput,
   type PreavisoResult,
-} from "@justo/core"
+} from "@stephanbarker/justo-core"
 import type { CalculationTool, JustoToolCountryOverride } from "./types"
 
 const preavisoCalculators: Record<
@@ -56,9 +56,9 @@ const countryOverrides: Partial<
   sv: { corpusVersion: "sv-v0.1.0" },
 }
 
-export const preavisoTool: CalculationTool<PreavisoInput, PreavisoResult> = {
-  id: "preaviso",
-  slug: "preaviso",
+export const preavisoTool = {
+  id: "preaviso" as const,
+  slug: "preaviso" as const,
   name: "Preaviso",
   shortDescription: "Cálculo de preaviso laboral e indemnización sustitutiva",
   longDescription:
@@ -102,4 +102,4 @@ export const preavisoTool: CalculationTool<PreavisoInput, PreavisoResult> = {
   countryOverrides: countryOverrides as Partial<
     Record<CountryCode, JustoToolCountryOverride>
   >,
-}
+} satisfies CalculationTool<PreavisoInput, PreavisoResult>

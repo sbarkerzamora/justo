@@ -1,6 +1,6 @@
-import { getTools } from "@justo/tools"
-import type { JustoTool } from "@justo/tools"
-import type { CountryCode } from "@justo/core"
+import { getTools } from "@stephanbarker/justo-tools"
+import type { JustoTool } from "@stephanbarker/justo-tools"
+import type { CountryCode } from "@stephanbarker/justo-core"
 import Link from "next/link"
 import {
   IconCalculator,

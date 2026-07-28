@@ -23,12 +23,12 @@
     "baseUrl": ".",
     "types": ["bun"],
     "paths": {
-      "@justo/core": ["./packages/core/src/index.ts"],
-      "@justo/core/*": ["./packages/core/src/*"],
-      "@justo/pdf": ["./packages/pdf/src/index.ts"],
-      "@justo/pdf/*": ["./packages/pdf/src/*"],
-      "@justo/tools": ["./packages/tools/src/index.ts"],
-      "@justo/tools/*": ["./packages/tools/src/*"],
+      "@stephanbarker/justo-core": ["./packages/core/src/index.ts"],
+      "@stephanbarker/justo-core/*": ["./packages/core/src/*"],
+      "@stephanbarker/justo-pdf": ["./packages/pdf/src/index.ts"],
+      "@stephanbarker/justo-pdf/*": ["./packages/pdf/src/*"],
+      "@stephanbarker/justo-tools": ["./packages/tools/src/index.ts"],
+      "@stephanbarker/justo-tools/*": ["./packages/tools/src/*"],
       "@/*": ["./apps/web/*"]
     }
   },

@@ -1,4 +1,5 @@
 import type { SettlementInput, SettlementLine, SettlementResult } from "./types"
+export { parseDateRange } from "../shared/dates"
 
 export const clamp = (value: number, min: number, max: number) =>
   Math.min(max, Math.max(min, value))

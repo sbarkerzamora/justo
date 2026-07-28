@@ -1,6 +1,6 @@
 import { describe, it, expect } from "bun:test"
 import { buildAnonymousRecord } from "@/lib/stats/mapper"
-import type { SettlementInput, SettlementResult } from "@justo/core"
+import type { SettlementInput, SettlementResult } from "@stephanbarker/justo-core"
 
 function makeInput(overrides?: Partial<SettlementInput>): SettlementInput {
   return {

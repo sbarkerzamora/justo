@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test"
-import type { CountryCode } from "@justo/core"
+import type { CountryCode } from "@stephanbarker/justo-core"
 
 import { calculateSettlement, settlementTool } from "./settlement"
 

@@ -1,11 +1,59 @@
 {
-  "name": "@justo/core",
-  "version": "0.0.1",
+  "name": "@stephanbarker/justo-core",
+  "version": "0.1.0",
+  "description": "Deterministic Latin American labor calculations and validation schemas.",
   "type": "module",
-  "private": true,
+  "license": "MIT",
+  "author": "Justo Contributors",
+  "homepage": "https://github.com/sbarkerzamora/justo#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sbarkerzamora/justo.git",
+    "directory": "packages/core"
+  },
+  "bugs": {
+    "url": "https://github.com/sbarkerzamora/justo/issues"
+  },
+  "keywords": [
+    "labor",
+    "payroll",
+    "latin-america",
+    "calculations",
+    "typescript"
+  ],
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
   "exports": {
-    ".": "./src/index.ts",
-    "./settlement": "./src/settlement/index.ts"
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    },
+    "./settlement": {
+      "types": "./dist/settlement/index.d.ts",
+      "import": "./dist/settlement/index.js",
+      "default": "./dist/settlement/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsup src/index.ts src/settlement/index.ts --format esm --dts --sourcemap --clean --out-dir dist",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "clean": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\"",
+    "prepack": "pnpm build"
   },
   "dependencies": {
     "zod": "^4.1.12"

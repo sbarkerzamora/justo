@@ -24,8 +24,8 @@ import {
   IconFileText,
   IconAlertCircle,
 } from "@tabler/icons-react"
-import { calculateSettlement } from "@justo/tools"
-import type { CountryCode } from "@justo/core"
+import { calculateSettlement } from "@stephanbarker/justo-tools"
+import type { CountryCode } from "@stephanbarker/justo-core"
 import type { Locale } from "@/lib/i18n"
 import { homeCopy } from "@/lib/home-copy"
 import type { SettlementForm } from "@/components/tools/tool-types"

@@ -4,7 +4,7 @@ import type {
   PayrollFrequency,
   TipoDespido,
   TerminationCause,
-} from "@justo/core"
+} from "@stephanbarker/justo-core"
 
 export type { TipoDespido }
 

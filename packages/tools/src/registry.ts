@@ -1,4 +1,4 @@
-import type { CountryCode } from "@justo/core"
+import type { CountryCode } from "@stephanbarker/justo-core"
 import { bonusTool } from "./bonus"
 import { contractTool } from "./contract"
 import { preavisoTool } from "./preaviso"
@@ -47,12 +47,25 @@ const comingSoonTool = (
   disclaimer: informationalDisclaimer,
 })
 
-export const tools = [
+export const availableTools = [
   settlementTool,
   vacationsTool,
   salaryNetTool,
   bonusTool,
   preavisoTool,
+  terminationTool,
+  contractTool,
+] as const
+
+export type AvailableTool = (typeof availableTools)[number]
+export type ToolId = AvailableTool["id"]
+export type ToolSlug = AvailableTool["slug"]
+export type CalculationToolId = Extract<AvailableTool, { category: "calculation" }>["id"]
+export type ToolById<TId extends ToolId> = Extract<AvailableTool, { id: TId }>
+export type ToolBySlug<TSlug extends ToolSlug> = Extract<AvailableTool, { slug: TSlug }>
+
+export const tools = [
+  ...availableTools.slice(0, 5),
   comingSoonTool({
     id: "overtime",
     slug: "horas-extra",
@@ -64,8 +77,7 @@ export const tools = [
     inputRequirements: ["País", "Salario", "Horas trabajadas", "Tipo de jornada"],
     outputSummary: ["Horas reconocidas", "Recargo", "Monto total", "Referencias legales"],
   }),
-  terminationTool,
-  contractTool,
+  ...availableTools.slice(5),
   comingSoonTool({
     id: "basic-settlement-document",
     slug: "finiquito-basico",
@@ -120,8 +132,28 @@ export function getTools(): readonly JustoTool[] {
   return tools
 }
 
-export function getAvailableTools(): readonly JustoTool[] {
-  return tools.filter((tool) => tool.availability === "available")
+export function getAvailableTools(): readonly AvailableTool[] {
+  return availableTools
+}
+
+export function isToolId(value: string | null | undefined): value is ToolId {
+  return availableTools.some((tool) => tool.id === value)
+}
+
+export function getToolById<TId extends ToolId>(toolId: TId): ToolById<TId> {
+  return availableTools.find((tool) => tool.id === toolId) as ToolById<TId>
+}
+
+export function getAvailableToolBySlug<TSlug extends ToolSlug>(slug: TSlug): ToolBySlug<TSlug> {
+  return availableTools.find((tool) => tool.slug === slug) as ToolBySlug<TSlug>
+}
+
+export function getToolIdBySlug<TSlug extends ToolSlug>(slug: TSlug): ToolBySlug<TSlug>["id"] {
+  return getAvailableToolBySlug(slug).id as ToolBySlug<TSlug>["id"]
+}
+
+export function isCalculationToolId(toolId: ToolId): toolId is CalculationToolId {
+  return getToolById(toolId).category === "calculation"
 }
 
 export function getToolBySlug(slug: string): JustoTool | undefined {

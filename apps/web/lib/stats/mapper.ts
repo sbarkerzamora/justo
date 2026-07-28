@@ -2,7 +2,7 @@ import {
   daysBetween,
   type SettlementInput,
   type SettlementResult,
-} from "@justo/core"
+} from "@stephanbarker/justo-core"
 import type { AnonymousSettlementRecord } from "@/lib/stats/types"
 import crypto from "node:crypto"
 

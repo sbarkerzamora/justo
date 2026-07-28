@@ -14,7 +14,7 @@ import {
   type TerminationInput,
   type TerminationResult,
   type CountryCode,
-} from "@justo/core"
+} from "@stephanbarker/justo-core"
 import type { CalculationTool } from "./types"
 
 const terminationCalculators: Record<
@@ -111,12 +111,9 @@ const terminationCountryOverrides: Partial<
   },
 }
 
-export const terminationTool: CalculationTool<
-  TerminationInput,
-  TerminationResult
-> = {
-  id: "termination-simulator",
-  slug: "simulador-terminacion",
+export const terminationTool = {
+  id: "termination-simulator" as const,
+  slug: "simulador-terminacion" as const,
   name: "Simulador de terminación",
   shortDescription: "Compara escenarios básicos de salida laboral.",
   longDescription:
@@ -160,7 +157,7 @@ export const terminationTool: CalculationTool<
     CountryCode,
     CountryOverride
   >,
-}
+} satisfies CalculationTool<TerminationInput, TerminationResult>
 
 export function calculateTermination(
   input: TerminationInput

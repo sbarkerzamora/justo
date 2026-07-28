@@ -33,12 +33,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [0.1.0] - 2026-05-01
 
 ### Added
-- Monorepo OSS con `@justo/core`, `@justo/tools`, `@justo/pdf`, `apps/web`
+- Monorepo OSS con `@stephanbarker/justo-core`, `@stephanbarker/justo-tools`, `@stephanbarker/justo-pdf`, `apps/web`
 - Liquidacion laboral para 11 paises latinoamericanos con flujo guiado
 - Chat AI con streaming y herramientas deterministicas (`quickEstimate`, `legalCorpusLookup`)
 - Sidebar Aceternity basica
 - Marketplace de herramientas (`/tools`)
-- PDF basico de liquidacion (`@justo/pdf`)
+- PDF basico de liquidacion (`@stephanbarker/justo-pdf`)
 - Estadisticas anonimas con Redis + Upstash
 - Proxy de redireccion por pais (`proxy.ts`)
 - Bot de Telegram con seleccion de pais

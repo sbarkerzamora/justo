@@ -20,6 +20,16 @@ const baseInput = {
 }
 
 describe("bonus calculators", () => {
+  test("rejects invalid dates instead of producing numeric output", () => {
+    expect(() =>
+      calculateNicaraguaBonus({
+        ...baseInput,
+        countryCode: "ni",
+        endDate: "2024-02-30",
+      })
+    ).toThrow()
+  })
+
   test("calculates Nicaragua aguinaldo", () => {
     const result = calculateNicaraguaBonus({ ...baseInput, countryCode: "ni" })
     expect(result.supported).toBe(true)

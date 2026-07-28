@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test"
-import { assembleNicaraguaContract } from "@justo/core"
-import type { ContractInput } from "@justo/core"
+import { assembleNicaraguaContract } from "@stephanbarker/justo-core"
+import type { ContractInput } from "@stephanbarker/justo-core"
 import { buildContractPdf } from "./contract-pdf"
 
 describe("buildContractPdf", () => {

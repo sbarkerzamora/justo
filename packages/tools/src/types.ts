@@ -1,4 +1,4 @@
-import type { CountryCode } from "@justo/core"
+import type { CountryCode } from "@stephanbarker/justo-core"
 import type { z } from "zod"
 
 export type JustoToolCategory =

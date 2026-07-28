@@ -137,9 +137,9 @@ This repo uses a single lockfile at the root. Add dependencies from the root and
 
 ```bash
 pnpm --filter @justo/web add package-name
-pnpm --filter @justo/core add package-name
-pnpm --filter @justo/pdf add package-name
-pnpm --filter @justo/tools add package-name
+pnpm --filter @stephanbarker/justo-core add package-name
+pnpm --filter @stephanbarker/justo-pdf add package-name
+pnpm --filter @stephanbarker/justo-tools add package-name
 pnpm --filter @justo/web add -D dev-package
 pnpm add -w -D workspace-tool
 ```
@@ -209,15 +209,15 @@ apps/web/
 └── package.json                    # @justo/web package
 packages/core/
 ├── src/settlement/                 # Deterministic country engines
-└── package.json                    # @justo/core package
+└── package.json                    # @stephanbarker/justo-core package
 packages/tools/
 ├── src/registry.ts                 # OSS labor tools registry
 ├── src/settlement.ts               # Settlement tool
 ├── src/types.ts                    # Shared tool contract
-└── package.json                    # @justo/tools package
+└── package.json                    # @stephanbarker/justo-tools package
 packages/pdf/
 ├── src/settlement-pdf.ts           # Basic settlement PDF
-└── package.json                    # @justo/pdf package
+└── package.json                    # @stephanbarker/justo-pdf package
 content/
 ├── legal/{ni,gt,sv,hn,cr,pa,mx,co,pe,ar,cl}/  # Legal corpus by country
 └── docs/                           # MDX documentation
@@ -228,9 +228,9 @@ pnpm-workspace.yaml                 # OSS monorepo
 ### Responsibilities
 
 - `packages/core`: calculation authority. Types, schemas, helpers, and formulas by jurisdiction live here.
-- `packages/tools`: registry of open labor tools. It consumes `@justo/core` for calculations.
-- `packages/pdf`: open source basic PDF generation. It consumes types from `@justo/core`.
-- `apps/web`: public Next.js experience. It consumes `@justo/core`, `@justo/tools`, and `@justo/pdf`; it must not duplicate legal formulas.
+- `packages/tools`: registry of open labor tools. It consumes `@stephanbarker/justo-core` for calculations.
+- `packages/pdf`: open source basic PDF generation. It consumes types from `@stephanbarker/justo-core`.
+- `apps/web`: public Next.js experience. It consumes `@stephanbarker/justo-core`, `@stephanbarker/justo-tools`, and `@stephanbarker/justo-pdf`; it must not duplicate legal formulas.
 - `content/legal`: MVP source of truth for legal references and AI corpus retrieval.
 
 ---

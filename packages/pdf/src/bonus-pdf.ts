@@ -1,5 +1,5 @@
 import { PDFDocument } from "pdf-lib"
-import type { BonusInput, BonusResult } from "@justo/core"
+import type { BonusInput, BonusResult } from "@stephanbarker/justo-core"
 import {
   loadFonts, drawText, drawSectionTitle, drawHeader,
   drawSignatureBoxes, drawFooter, drawBreakdownItem,

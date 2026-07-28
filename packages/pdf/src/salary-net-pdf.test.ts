@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test"
-import { calculateNicaraguaSalaryNet } from "@justo/core"
+import { calculateNicaraguaSalaryNet } from "@stephanbarker/justo-core"
 import { buildSalaryNetPdf } from "./salary-net-pdf"
 
 describe("buildSalaryNetPdf", () => {

@@ -19,12 +19,12 @@ import {
   IconAlertCircle,
   IconDownload,
 } from "@tabler/icons-react"
-import { calculateTermination } from "@justo/tools"
-import type { CountryCode } from "@justo/core"
+import { calculateTermination } from "@stephanbarker/justo-tools"
+import type { CountryCode } from "@stephanbarker/justo-core"
 import type { Locale } from "@/lib/i18n"
 import { homeCopy } from "@/lib/home-copy"
 import type { TerminationFormData } from "@/components/tools/tool-types"
-import type { TerminationScenario } from "@justo/core"
+import type { TerminationScenario } from "@stephanbarker/justo-core"
 import {
   formatCurrencyInput,
   formatDateInput,

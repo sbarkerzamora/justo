@@ -1,5 +1,6 @@
 import { daysBetween, round2, startOfYear } from "../settlement"
 import type { CurrencyCode } from "../settlement"
+import { parseDateRange } from "../shared/dates"
 import type { BonusInput, BonusLine, BonusResult } from "./types"
 
 export interface BonusLineParams {
@@ -24,17 +25,11 @@ export interface BonusContext {
   dailySalary: number
 }
 
-export function buildBonus(input: BonusInput, params: BonusParams): BonusResult {
-  const start = new Date(input.startDate)
-  const end = new Date(input.endDate)
-
-  if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) {
-    throw new Error("Fechas invalidas")
-  }
-
-  if (end < start) {
-    throw new Error("La fecha de corte no puede ser menor que la fecha de inicio")
-  }
+export function buildBonus(
+  input: BonusInput,
+  params: BonusParams
+): BonusResult {
+  const { start, end } = parseDateRange(input.startDate, input.endDate)
 
   const periodStart = start > startOfYear(end) ? start : startOfYear(end)
   const periodDays = daysBetween(periodStart, end)

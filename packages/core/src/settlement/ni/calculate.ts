@@ -1,4 +1,11 @@
-import { clamp, round2, daysBetween, startOfYear, formatTenure } from "../shared"
+import {
+  clamp,
+  round2,
+  daysBetween,
+  startOfYear,
+  formatTenure,
+  parseDateRange,
+} from "../shared"
 import { SettlementInput, SettlementLine, SettlementResult } from "../types"
 import { getNicaraguaLegalRates } from "./legal-params"
 
@@ -6,18 +13,9 @@ const CURRENCY = "NIO" as const
 const LEGAL_CORPUS_VERSION = "ni-v0.3.0"
 
 export const calculateNicaraguaSettlement = (
-  input: SettlementInput,
+  input: SettlementInput
 ): SettlementResult => {
-  const start = new Date(input.startDate)
-  const end = new Date(input.endDate)
-
-  if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) {
-    throw new Error("Fechas invalidas")
-  }
-
-  if (end < start) {
-    throw new Error("La fecha de salida no puede ser menor que la fecha de inicio")
-  }
+  const { start, end } = parseDateRange(input.startDate, input.endDate)
 
   const tenureDays = daysBetween(start, end)
 
@@ -32,7 +30,9 @@ export const calculateNicaraguaSettlement = (
 
   const accrualStart = start > startOfYear(end) ? start : startOfYear(end)
   const aguinaldoDays = daysBetween(accrualStart, end)
-  const proportionalAguinaldo = round2((input.monthlySalary * aguinaldoDays) / 365)
+  const proportionalAguinaldo = round2(
+    (input.monthlySalary * aguinaldoDays) / 365
+  )
 
   const proportionalSalaryDays = clamp(end.getUTCDate(), 1, 30)
   const proportionalSalary = round2(dailySalary * proportionalSalaryDays)
@@ -45,7 +45,8 @@ export const calculateNicaraguaSettlement = (
       label: "Indemnizacion",
       amount: indemnization,
       formula: `(${round2(dailySalary)} x ${indemnizationDays})`,
-      legalReference: "Ley 185 Art. 45, Art. 43 (antiguedad, min 1 mes, max 5 meses)",
+      legalReference:
+        "Ley 185 Art. 45, Art. 43 (antiguedad, min 1 mes, max 5 meses)",
     },
     {
       label: "Aguinaldo proporcional",
@@ -67,7 +68,9 @@ export const calculateNicaraguaSettlement = (
     },
   ]
 
-  const grossIncome = round2(incomes.reduce((sum, line) => sum + line.amount, 0))
+  const grossIncome = round2(
+    incomes.reduce((sum, line) => sum + line.amount, 0)
+  )
 
   const inssBase = round2(vacationPay + proportionalSalary)
   const inss = round2(inssBase * inssLaborRate)
@@ -85,11 +88,14 @@ export const calculateNicaraguaSettlement = (
       label: "IR estimado",
       amount: ir,
       formula: `(max(${irBase}, 0) x ${irLaborRate * 100}%)`,
-      legalReference: "Ley 185 Art. 97 + normativa IR rentas del trabajo vigente",
+      legalReference:
+        "Ley 185 Art. 97 + normativa IR rentas del trabajo vigente",
     },
   ]
 
-  const totalDeductions = round2(deductions.reduce((sum, line) => sum + line.amount, 0))
+  const totalDeductions = round2(
+    deductions.reduce((sum, line) => sum + line.amount, 0)
+  )
   const netTotal = round2(grossIncome - totalDeductions)
 
   return {

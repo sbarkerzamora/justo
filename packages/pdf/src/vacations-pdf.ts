@@ -1,5 +1,5 @@
 import { PDFDocument } from "pdf-lib"
-import type { VacationInput, VacationResult } from "@justo/core"
+import type { VacationInput, VacationResult } from "@stephanbarker/justo-core"
 import {
   loadFonts, drawSectionTitle, drawHeader, drawSignatureBoxes,
   drawFooter, drawBreakdownItem, drawStackedKeyValues,

@@ -8,14 +8,14 @@ al registry de Justo.
 Toda herramienta sigue la arquitectura de 3 capas:
 
 ```
-@justo/core       → Calculo deterministico (no depende de React/Next)
-@justo/tools      → Registry de la herramienta + metadata + validation
+@stephanbarker/justo-core       → Calculo deterministico (no depende de React/Next)
+@stephanbarker/justo-tools      → Registry de la herramienta + metadata + validation
 apps/web          → Tool component + tool detail page + API endpoints
 ```
 
 ---
 
-## Paso 1: Definir el calculo en `@justo/core`
+## Paso 1: Definir el calculo en `@stephanbarker/justo-core`
 
 Crea el archivo de calculo en `packages/core/src/{tool-name}/`:
 
@@ -91,14 +91,14 @@ Exporta todo desde `packages/core/src/index.ts`.
 
 ---
 
-## Paso 2: Registrar en `@justo/tools`
+## Paso 2: Registrar en `@stephanbarker/justo-tools`
 
 ### Tool file
 
 Crea `packages/tools/src/{tool-name}.ts`:
 
 ```ts
-import { calculateMyTool, myToolInputSchema } from "@justo/core"
+import { calculateMyTool, myToolInputSchema } from "@stephanbarker/justo-core"
 import type { CalculationTool } from "./types"
 
 export const myTool: CalculationTool<MyToolInput, MyToolResult> = {
@@ -154,7 +154,7 @@ export function MyTool({
   fmt,
 }: { ... }) {
   // State machine con pasos: welcome → input → confirm → done
-  // Llama a calculateMyTool directamente desde @justo/tools
+  // Llama a calculateMyTool directamente desde @stephanbarker/justo-tools
   // Renderiza formularios y resultados
 }
 ```

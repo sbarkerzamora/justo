@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server"
-import { buildBonusPdf } from "@justo/pdf"
-import { bonusTool, calculateBonus } from "@justo/tools"
+import { buildBonusPdf } from "@stephanbarker/justo-pdf"
+import { bonusTool, calculateBonus } from "@stephanbarker/justo-tools"
 
 import { checkRateLimit } from "@/lib/rate-limit"
 import { getClientIp } from "@/lib/request-utils"
